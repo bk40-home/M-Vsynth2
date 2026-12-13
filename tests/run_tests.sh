@@ -21,6 +21,7 @@ run() { echo "== $1"; shift; "$@" || fail=1; }
 run "FM-1 app on the host: the default script plays, screens and sound" sh tests/run_host.sh
 run "SMK-37 app on the host: the default script" env BOARD=smk37 sh tests/run_host.sh
 run "FM-1 MIDI: USB, the TRS jack, a clock, the channel" sh tests/run_host.sh tests/scripts/midi.txt
+run "issue #14: a bank change while notes play writes the starred bank at once, not at silence" sh -c 'sh tests/run_host.sh tests/scripts/bank_lock.txt | grep "^  2000 ms  slot 0 saved" >/dev/null'
 run "screen reader (fm1-reader): silent until HELLO, a session as said, every message audited" sh tests/run_speak.sh
 run "SMK-37: velocity, a pad, an outer key, the pitch wheel" env BOARD=smk37 sh tests/run_host.sh tests/scripts/smk37.txt
 

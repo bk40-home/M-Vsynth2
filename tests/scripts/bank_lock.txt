@@ -1,0 +1,23 @@
+# issue #14 (victorx-eu): a DAW holds a note and sends CCs; star a U1 patch on SEQ (KNOB 2), then KNOB 1 to FACTORY and PRESETS.
+# The bank is written at the KNOB 1 turn (2000 ms: "slot 0 saved"), not when the note stops; MIDI CC 0 + PC follow at once
+100 btn 9
+200 btn 9
+1500 midi 0x90 60 100
+1600 midi 0xB0 74 40
+1700 btn 11
+1800 enc 3 1
+1900 midi 0xB0 74 60
+2000 enc 2 -1
+2100 midi 0xB0 74 80
+2200 enc 6 3
+2500 shot
+2600 btn 8
+2700 shot
+2800 midi 0xB0 0 1
+2900 midi 0xC0 0 0
+3000 midi 0xB0 0 0
+3100 midi 0xC0 5 0
+3300 shot
+4000 midi 0x80 60 0
+6000 shot
+6500 end

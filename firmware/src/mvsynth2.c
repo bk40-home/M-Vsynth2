@@ -141,7 +141,11 @@ static void prog_service(void)                  /* main loop: bring the slot ask
     vs_patch_t p;
     uint32_t i;
     if (bank_want >= 0 && (uint32_t)bank_want != prog.bank) {   /* a bank change: the old one to flash first */
-        if (prog.dirty && (!flash_ok_now || vs_prog_flush(&prog))) return;   /* (heard: the next loop; #11) */
+        /* now, even while sound plays (issue #14): a bank change is asked for (KNOB 1, FAVOURITES, CC 0, the
+         * computer), as SAVE to another bank is, so it doesn't wait for #11's silence. Waiting held it, and every slot
+         * change behind it, for as long as a DAW kept notes going. The erase drops the audio once, as the patch
+         * changes. (Failed: tried again the next loop) */
+        if (prog.dirty && vs_prog_flush(&prog)) return;
         vs_prog_load(&prog, (uint32_t)bank_want);
         set.bank = prog.bank; set_changed();
         slot_want = vs_prog_empty(&prog, slot_want) ? vs_prog_next(&prog, slot_want, 1) : slot_want;
