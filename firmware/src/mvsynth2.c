@@ -53,6 +53,9 @@ static int fk_ble_state(void) { return FK_BLE_OFF; }
 #include "vs_voice.h"                          /* the engine; its code is vs_dsp.c, built apart at -O2 */
 #include "vs_prog.c"                           /* the banks (main loop) */
 #include "vs_xfer.c"                           /* the transfer (main loop) */
+#if BOARD_SMK37
+#include "smk_wheel.h"                          /* the SMK-37's wheels: a self-calibrating bend and mod wheel (#15) */
+#endif
 
 /* ---- the sound: the ISR renders and times itself; the main loop reads the sums and asks for their clearing */
 static vs_engine_t eng;
@@ -560,6 +563,31 @@ static void app_main(void)
                 } else if (!vel && xheld[kk]) {
                     vs_engine_note_off(&eng, xheld[kk]); midi_send(0x80u, xheld[kk], 0); xheld[kk] = 0;
                 }
+            }
+        }
+        if (fm1_in.frames >= SMK_WHEEL_SETTLE) {   /* the wheels (issue #15): the bend and CC 1, played and sent out.
+               Each is written only when it moves, so a bend or CC 1 from MIDI in stays until the wheel is touched.
+               Bend out: when its top 7 bits change (all the engine hears) and at the centre, not every count */
+            static smk_pw_t pw;
+            static smk_mw_t mw;
+            static int32_t pw_last, mw_last;       /* (0: as the engine starts) */
+            static uint32_t pw_sent = 8192u;
+            int32_t bd = smk_pw_bend(&pw, fm1_in.wheel[0], fm1_ms);   /* +-2 st = +-8192, the MIDI scale */
+            const int32_t mv = smk_mw_value(&mw, fm1_in.wheel[1]);
+            bd = bd < -8192 ? -8192 : bd > 8191 ? 8191 : bd;
+            if (bd != pw_last) {
+                const uint32_t o = (uint32_t)(bd + 8192);
+                pw_last = bd;
+                eng.bend14 = bd;                    /* (the patch's BEND sets the range) */
+                if ((o >> 7) != (pw_sent >> 7) || (o == 8192u && pw_sent != 8192u)) {
+                    pw_sent = o;
+                    midi_send(0xE0u, o & 0x7Fu, o >> 7);
+                }
+            }
+            if (mv != mw_last) {
+                mw_last = mv;
+                eng.cc[1] = (uint8_t)mv;            /* the CTRL routes' SRC CC 1 (0xB001) */
+                midi_send(0xB0u, 1u, (uint32_t)mv);
             }
         }
 #endif
