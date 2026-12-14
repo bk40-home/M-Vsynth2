@@ -113,6 +113,11 @@ moments the key is read, so a lit key can look a little dimmer. The sensing is C
 `third_party/fm1-kit/firmware/fk_touch/README.md`. The SMK-37 build keeps its own keybed's velocity on all 37 keys,
 and the web simulator has no TOUCH.
 
+On the SMK-37 the **pitch wheel** bends by the patch's BEND range and the **mod wheel** is MIDI CC 1: a CTRL route
+with SRC CC 1 follows it. Both go out over USB and Bluetooth. Each finds its own range as you use it: the mod
+wheel takes where it sits at power-up as its bottom, so leave it down (left up, it reads 0 until it has been down
+once). A bend or CC 1 from MIDI in stays until you touch the wheel.
+
 ## Favourites
 
 On **SEQ**, turn **KNOB 2** right to star the patch under the cursor (a star shows by its name), left to unstar it. Turn
