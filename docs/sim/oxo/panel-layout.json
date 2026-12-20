@@ -2520,10 +2520,10 @@
    "label": "TYPE",
    "name": "chorus type",
    "choices": [
-    "1PH",
-    "2PH",
-    "3PH",
-    "4PH"
+    "x1",
+    "x2",
+    "x2",
+    "x4"
    ]
   },
   {

@@ -61,10 +61,9 @@ UP&DOWN	up and down
 OSC2	oscillator 2
 OSC1+2	oscillators 1 and 2
 S&H	sample and hold
-1PH	1 phase
-2PH	2 phase
-3PH	3 phase
-4PH	4 phase
+x1	times 1
+x2	times 2
+x4	times 4
 AD1	analog distortion 1
 AD2	analog distortion 2
 DD	digital distortion

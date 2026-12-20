@@ -82,3 +82,50 @@ void vs_lfo_render(vs_lfo_t *l, uint32_t n, uint32_t wave, uint32_t inc, int32_t
     }
     l->ph = ph;
 }
+
+/* ---- the AMP grid (Lfo.hpp LfoAmpShaper, 863ec1d: a ramp's step worked out once per target) */
+void vs_lfo_amp_reset(vs_lfo_amp_t *a)
+{
+    a->cur = a->latch = a->target = a->step = a->from = a->to = a->left = 0;
+    a->since = 0; a->len = 32u; a->snap = 1; a->type = 255u;
+}
+void vs_lfo_amp_snap(vs_lfo_amp_t *a) { a->snap = 1; }
+
+void vs_lfo_amp(vs_lfo_amp_t *a, int32_t *v, uint32_t n, uint32_t wave, uint32_t inc, uint32_t pos)
+{
+    const uint32_t knot = inc > VS_LFO_FAST_INC ? 32u : 64u;
+    uint32_t i;
+    if (wave != a->type) { a->snap = 1; a->type = (uint8_t)wave; }
+    if (wave == 4u) return;                     /* smooth random: per frame */
+    if (wave == 2u || wave == 3u) {             /* square, S&H: a linear ramp to the target, ending at the next 256 boundary */
+        for (i = 0; i < n; i++, pos++) {
+            const uint32_t o = pos & 255u;
+            int32_t target;
+            if (o == 0u || a->snap) a->latch = v[i];
+            target = o < knot ? a->latch : v[i];
+            if (a->snap) { a->cur = a->target = target; a->left = 0; a->snap = 0; }
+            if (target != a->target || o == 0u) {
+                a->left = (int32_t)(256u - o);  /* (at least 1: o < 256) */
+                /* (halves: the difference of two Q30 values fits 32 bits; the last frame lands exactly on the target) */
+                a->step = (((target >> 1) - (a->cur >> 1)) / a->left) * 2;
+                a->target = target;
+            }
+            if (a->left > 0) a->cur = --a->left ? a->cur + a->step : a->target;
+            v[i] = a->cur;
+        }
+        return;
+    }
+    for (i = 0; i < n; i++, pos++) {            /* saw, triangle, sine, ramp: a knot's value reached at the next knot */
+        const uint32_t sh = a->len == 32u ? 5u : 6u;   /* (the ramp's own length: K may have changed since it began) */
+        if ((pos & (knot - 1u)) == 0u || a->snap) {
+            a->from = a->snap ? v[i] : a->since < a->len
+                    ? a->from + (int32_t)(((int64_t)(a->to - a->from) * (int32_t)a->since) >> sh) : a->to;
+            a->to = v[i]; a->since = 0; a->len = knot; a->snap = 0;
+            v[i] = a->from;                     /* (since 0: the ramp's start) */
+            a->since = 1;
+            continue;
+        }
+        if (a->since < a->len) { v[i] = a->from + (int32_t)(((int64_t)(a->to - a->from) * (int32_t)a->since) >> sh); a->since++; }
+        else v[i] = a->to;
+    }
+}

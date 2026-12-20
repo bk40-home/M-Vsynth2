@@ -7,7 +7,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>M-Vsynth2 · Synth2 panel (preview)</title>
-<link rel="stylesheet" href="panel.css?v=20261219232300">
+<link rel="stylesheet" href="panel.css?v=20261220193250">
 <style>
   body { margin: 0; background: #222; font: 13px system-ui, sans-serif; color: #ddd; }
   header { display: flex; gap: 12px; align-items: center; padding: 6px 12px; background: #151515; }
@@ -23,8 +23,8 @@
 <div id="wrap"></div>
 <div id="ext">EXTENDED (P2): <span id="extlist"></span> &nbsp;·&nbsp; last edit: <span id="log">—</span></div>
 <script type="module">
-  import { createPanel } from "./panel.js?v=20261219232300";
-  const layout = await (await fetch("panel-layout.json?v=20261219232300")).json();
+  import { createPanel } from "./panel.js?v=20261220193250";
+  const layout = await (await fetch("panel-layout.json?v=20261220193250")).json();
   const log = document.getElementById("log");
   const panel = createPanel(document.getElementById("wrap"), layout, {
     onChange: (id, v) => { log.textContent = `${id} ${panel.params[id].name} = ${v}`; },

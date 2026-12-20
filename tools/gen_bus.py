@@ -166,7 +166,7 @@ def main():
     k = math.tan(math.pi * 14016.0 / FS)
     define("VS_DECI_B_Q30", round(k / (1 + k) * 2 ** 30), "deci.'s one-pole low-pass at 14 kHz: b (x + x1) ..")
     define("VS_DECI_A_Q30", round((1 - k) / (1 + k) * 2 ** 30), ".. + a y1")
-    need(fx, r"std::pow\(8000\.0, p\[kEffectCtrl1\] / 127\.0\) / sr_", "r.m.'s frequency")
+    need(fx, r"std::pow\(8000\.0, p\[kEffectCtrl1\] / 127\.0\) / sr_?\b", "r.m.'s frequency")   # (5a7765b: in RingInc, / sr)
     emit("uint32_t", "VS_RM_INC_Q32", [round(8000.0 ** (c / 127.0) / FS * 2 ** 32) for c in range(128)], "r.m.: the sine's phase step a frame by CTRL1 (1 Hz .. 8 kHz), Q32")
     m = re.search(r"c\[11\] = \{([^}]*)\};\s*static constexpr double t\[11\] = \{([^}]*)\}", fx)
     if not m:
@@ -190,7 +190,8 @@ def main():
     define("VS_COMP_LKNEE_Q24", round(math.log2(1 / 0.2604) * 2 ** 24), "log2(1 / 0.2604): the knee")
     sp = [round(math.log2(1.0 + 2.0 ** (-i / 64.0)) * 2 ** 24) for i in range(64 * 32 + 1)]
     emit("int32_t", "VS_SOFTPLUS_Q24", sp, "log2(1 + 2^-d), d = 0..32 in steps of 1/64, Q24: log2(a + b) from log2 a and log2 b", 6)
-    need(fx, r"254\.6 \* std::exp2\(pos_\) / sr_, a = \(t - 1\) / \(t \+ 1\)", "the phasers' stage frequency")
+    need(fx, r"254\.6 \* std::exp2\(pos_\) / sr_, a = \(t - 1\) / \(t \+ 1\)"   # (5a7765b: the same law, 2^pos stepped)
+             r"|scale = M_PI \* 254\.6 / sr_;[\s\S]{0,800}?t = scale \* g, a = \(t - 1\) / \(t \+ 1\)", "the phasers' stage frequency")
     need(fx, r"0\.02625 \* p\[kEffectCtrl1\]", "the phasers' swing")
     need(fx, r"4\.0 \* h \* 0\.6418 \* std::exp2\(\(p\[kEffectCtrl2\] - 64\) / 12\.9\) / sr_", "the phasers' rate")
     ap = []

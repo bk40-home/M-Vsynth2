@@ -11,7 +11,8 @@ import os, re, subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PIN = "f3dc688"                                          # the commit the port was made against (2026-11-13; EngineCore as at 6953424)
+PIN = "5a7765b"                                          # the engine is current with this commit (2026-12-03; ported against f3dc688
+                                                         # of 2026-11-13, merged up to 5a7765b on 2026-12-20: the LFO-amp grid, the gain glide)
 
 
 def root(required=True):

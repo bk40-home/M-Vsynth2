@@ -77,7 +77,7 @@ params:
   61: {key: EQ_FREQ,       label: "FREQ",    sec: EQ,      kind: num,     cc: 73}
   62: {key: EQ_LEVEL,      label: "LEVEL",   sec: EQ,      kind: signed,  cc: 74}
   63: {key: EQ_Q,          label: "Q",       sec: EQ,      kind: num,     cc: 75}
-  64: {key: CHO_TYPE,      label: "TYPE",    sec: CHORUS,  kind: enum,    cc: 82, choices: [1PH, 2PH, 3PH, 4PH]}
+  64: {key: CHO_TYPE,      label: "TYPE",    sec: CHORUS,  kind: enum,    cc: 82, choices: [x1, x2, x2, x4]}   # Synth1's labels (Synth2 decb44c): 3 plays as 2
   65: {key: DLY_ON,        label: "DELAY",   sec: DELAY,   kind: switch,  cc: 60}
   66: {key: CHO_ON,        label: "CHORUS",  sec: CHORUS,  kind: switch,  cc: 61}
   67: {key: LFO1_TEMPO,    label: "TEMPO",   sec: LFO1,    kind: switch,  cc: 8}

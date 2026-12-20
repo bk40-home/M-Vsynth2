@@ -16,7 +16,9 @@
  *   with the feedback a frame late through an AGC; LPDL: the fitted diode ladder; SH-101 (type 5, M-Vsynth2's own:
  *   sh101_vcf.h, float, the SH-101's IR3109 VCF and its resonance circuit, its own FREQ and RES scales) -> the output
  *   limiter (not LPDL or SH-101: their feedback limits itself)
- *   -> SATURATION -> AMP (0.2 x GAIN x the velocity law x the amp env) -> the bus
+ *   -> SATURATION -> AMP (0.2 x GAIN x the velocity law x the amp env) -> the bus. GAIN glides to a new value over
+ *   20 ms, linearly (Synth2 5a7765b); it snaps while nothing sounded. While it moves the voices play at gain 1 and
+ *   the voices' mix takes the ramp; still, the voices take it as without a glide (no cost)
  * The bus (vs_bus.h): EFFECT -> PAN (the patch's, and the LFOs': a gain a side) -> EQ (peak, TONE) -> DELAY ->
  *   CHORUS -> the output limiter (vs_lim.h: the one thing added to Synth2) -> out
  *   pitch    note + KEY SHIFT + TUNE; OSC2: + PITCH + FINE, or from note 57 with TRACK off; the bend in whole
@@ -57,7 +59,8 @@
  *                     oscillators, OSC1's copies and the SUB with them; the tables stay the note's)
  *            FILTER   the cutoff toward knob 125 by u = d (v + 1) / 2 (held to 1) of the room left, after the env;
  *                     taken at the block's last frame (f ramps to it, as the env's)
- *            AMP      a gain 1 - d (1 - v) / 2 (smooth random takes its own form here: vs_lfo.h)
+ *            AMP      a gain 1 - d (1 - v) / 2 (smooth random takes its own form here: vs_lfo.h), v on the
+ *                     original's control grid (knots every 32 / 64 frames, square / S&H ramped to the 256 boundary: vs_lfo.h)
  *            P/W      the duty toward 1 (s > 0) or 0 by |s| of the room left, s = d v; then the mod env's
  *            FM       the FM knob toward 127 by u; then the mod env's (and with RING on, the ring's full scale)
  *            PAN      position q = 1 - (1 - s)^3 (odd, + is left), gains 1 + |q| / 2 toward that side, 1 - |q|
@@ -210,6 +213,9 @@ typedef struct {
     uint32_t now;                               /* control blocks rendered */
     uint32_t bpos;                              /* frames into the 256-frame grid */
     int32_t cut, cut_tgt, cut_rate;             /* FREQ's glide: where it is, its target, its step a block; Q16 */
+    int32_t gain_v, gain_tgt, gain_rate;        /* AMP GAIN's glide (20 ms): the linear gain (VS_AMP_GAIN_Q12 << 12, Q24), its
+                                                   target, its step a frame */
+    uint8_t heard;                              /* a voice sounded at the end of the last control block (the glide snaps if not) */
     uint32_t down[4], held[4];                  /* keys down; keys the pedal holds (bits by note) */
     uint8_t pedal;
     uint8_t keys[32], nkeys;                    /* the held-key stack, the last pressed on top (MONO / LEGATO play from it) */
@@ -225,6 +231,7 @@ typedef struct {
                                                    the main loop takes differences) */
     volatile uint32_t shed;                     /* voices the overload guard dropped (vs_voice.c voice_shed) */
     vs_lfo_t lfo[2];                            /* LFO 1, LFO 2 (global, free running) */
+    vs_lfo_amp_t lfo_amp[2];                    /* .. on AMP: the original's control grid (vs_lfo.h) */
     int32_t lfo_gain[2];                        /* FADE: each LFO's depth gain, Q30 (full: VS_FADE_FULL_Q30) .. */
     uint8_t lfo_fading[2];                      /* .. rising since a key down (M-vance's JP LFO1 FADE, vs_voice.c) */
     volatile uint32_t bpm_q8;                   /* the tempo, beats a minute Q8 (main loop; 120 until a MIDI clock sets it) */

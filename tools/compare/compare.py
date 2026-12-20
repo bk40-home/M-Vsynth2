@@ -339,6 +339,39 @@ case("arp-mono-porta", {**B, "ARP": 1, "ARP_TYPE": 2, "ARP_RANGE": 1, "ARP_BEAT"
 case("noise-above-127", {**OPEN, "OSC2_SHAPE": 4, "MIX": 127, "OSC2_PITCH": 127, "OSC2_TRACK": 1}, note(100), spec_mean=1.0, spec_max=3.0)
 
 
+# Synth2 5a7765b (merge P0): the LFO on AMP on the original's control grid (Lfo.hpp LfoAmpShaper: knots every 64 frames
+# up to 10 Hz, 32 above; a square / S&H step ramps to the next 256 boundary; a key sync snaps) and the gain knob's
+# 20 ms glide (Synth.hpp Glide: on the voices' mix while it moves; it snaps while nothing sounded)
+case("lfo-amp-square-fast", {**L, "OSC1_SHAPE": 1, "MIX": 0, "L1_DEST": 4, "L1_WAVE": 2, "L1_SPEED": 100, "L1_DEPTH": 106, "PHASE": 1},
+     note(48), null=-30.0)
+case("lfo-amp-tri-fast", {**L, "OSC1_SHAPE": 1, "MIX": 0, "L1_DEST": 4, "L1_WAVE": 1, "L1_SPEED": 95, "L1_DEPTH": 127, "PHASE": 1},
+     note(48), null=-30.0)
+case("lfo-amp-sh-slow", {**L, "OSC1_SHAPE": 3, "MIX": 0, "L2_DEST": 4, "L2_WAVE": 3, "L2_SPEED": 60, "L2_DEPTH": 127, "PHASE": 1},
+     note(55), seconds=2.0, null=-30.0)
+case("lfo-amp-keysync", {**L, "OSC1_SHAPE": 1, "MIX": 0, "L1_DEST": 4, "L1_WAVE": 2, "L1_SPEED": 70, "L1_DEPTH": 120, "L1_KEY": 1, "PHASE": 1},
+     note(48, off=0.33) + note(52, on=0.5, off=0.9) + note(55, on=1.1, off=1.4), seconds=1.6, null=-30.0)
+case("lfo-amp-tempo-square", {**L, "OSC1_SHAPE": 1, "MIX": 0, "L1_DEST": 4, "L1_WAVE": 2, "L1_TEMPO": 1, "L1_SPEED": 90, "L1_DEPTH": 110,
+     "PHASE": 1}, note(48), null=-30.0)
+case("lfo-amp-chord", {**L, "OSC1_SHAPE": 1, "MIX": 0, "L2_DEST": 4, "L2_WAVE": 2, "L2_SPEED": 96, "L2_DEPTH": 97},
+     sum((note(n, on=0.03 * i, off=1.0) for i, n in enumerate((48, 55, 64))), []), spec_mean=1.0)
+# (merge P3: an LFO on pitch whose steps hold over a block takes the static path; the FM-1's CPU check patch)
+case("lfo-pitch-square-detune-sub", {**L, "OSC1_SHAPE": 1, "OSC2_SHAPE": 1, "MIX": 40, "OSC2_FINE": 70, "DETUNE": 64, "SUB_GAIN": 60,
+     "SUB_SHAPE": 3, "SUB_OCT": 1, "FREQ": 90, "RES": 30, "AMOUNT": 64, "KBD": 0, "L1_DEST": 2, "L1_WAVE": 2, "L1_SPEED": 45, "L1_DEPTH": 40},
+     sum((note(n, on=0.02 * i, off=1.2) for i, n in enumerate((45, 52, 57, 60, 64))), []), seconds=1.6, spec_mean=1.0)
+G = P["GAIN"]
+case("gain-glide-up", {**OPEN, "OSC1_SHAPE": 1, "MIX": 0, "GAIN": 64, "PHASE": 1}, note(60) + [("set", at(0.4), G, 120)], null=-30.0)
+case("gain-glide-down", {**OPEN, "OSC1_SHAPE": 1, "MIX": 0, "GAIN": 110, "PHASE": 1}, note(60) + [("set", at(0.4), G, 20)], null=-30.0)
+case("gain-glide-steps", {**OPEN, "OSC1_SHAPE": 2, "MIX": 0, "GAIN": 40, "PHASE": 1},
+     note(60) + [("set", at(0.3 + 0.005 * k), G, 40 + 8 * k) for k in range(10)], null=-30.0)   # a mouse drag: a step a UI tick
+case("gain-set-before-note", {**OPEN, "OSC1_SHAPE": 1, "MIX": 0, "GAIN": 30, "PHASE": 1},
+     [("set", at(0.0), G, 100)] + note(60), null=-30.0)                                         # nothing sounded: it snaps
+case("gain-glide-chord", {**OPEN, "OSC1_SHAPE": 1, "MIX": 0, "GAIN": 90},
+     sum((note(n, on=0.02 * i, off=1.0) for i, n in enumerate((48, 55, 60, 64))), []) + [("set", at(0.5), G, 30)], spec_mean=1.0)
+case("gain-glide-unison", {**OPEN, "OSC1_SHAPE": 1, "MIX": 0, "GAIN": 64, "UNI": 1, "UNI_VOICES": 4, "UNI_DETUNE": 30, "UNI_PAN": 127},
+     note(48) + [("set", at(0.4), G, 127)], spec_mean=1.0, side=-25.0)
+case("gain-glide-fx", {**OPEN, "OSC1_SHAPE": 1, "MIX": 0, "GAIN": 100, "DLY": 1, "CHO": 1, "PHASE": 1},
+     note(60, off=0.6) + [("set", at(0.3), G, 50)], seconds=2.0, spec_mean=1.0)
+
 # 4e: whole patches: every factory patch (tools/bank/factory) on one note, and (unison off: a stack of 8 voices a note
 # would steal here, 32 there) a 3-note chord. Free phases, random LFOs and delay times by the tempo make a null
 # meaningless: level within 0.5 dB, the spectrum within 1 dB on average (proposal 10, Stage 4e)
@@ -437,4 +470,5 @@ def main():
     sys.exit(1 if failed else 0)
 
 
-main()
+if __name__ == "__main__":                              # (tools/compare/same.py imports the cases)
+    main()

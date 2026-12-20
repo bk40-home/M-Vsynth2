@@ -104,6 +104,9 @@ void vs_engine_init(vs_engine_t *e)
     e->bpos = 0;
     e->cut = e->cut_tgt = KNOB(e->patch.v[VS_P_FLT_FREQ]);
     e->cut_rate = 0;
+    e->gain_v = e->gain_tgt = (int32_t)VS_AMP_GAIN_Q12[vs_clamp(e->patch.v[VS_P_AMP_GAIN], 0, 127)] << 12;
+    e->gain_rate = 0;
+    e->heard = 0;
     e->pedal = 0;
     for (i = 0; i < 128u; i++) e->cc[i] = 0;
     e->pressure = 0;
@@ -113,7 +116,7 @@ void vs_engine_init(vs_engine_t *e)
     vs_bus_init(&e->bus);
     vs_lim_init(&e->lim);
     e->limit = 1;
-    vs_lfo_reset(&e->lfo[0]); vs_lfo_reset(&e->lfo[1]);
+    vs_lfo_reset(&e->lfo[0]); vs_lfo_reset(&e->lfo[1]); vs_lfo_amp_reset(&e->lfo_amp[0]); vs_lfo_amp_reset(&e->lfo_amp[1]);
     e->lfo_gain[0] = e->lfo_gain[1] = VS_FADE_FULL_Q30; e->lfo_fading[0] = e->lfo_fading[1] = 0;
     e->bpm_q8 = 120u << 8;
     for (i = 0; i < 4u; i++) e->down[i] = e->held[i] = 0;
@@ -151,6 +154,7 @@ typedef struct {
     int32_t fm[VS_CTL];                         /* FM: sum of depth / 127 x (v + 1) / 2, Q28 */
     int32_t cut;                                /* FILTER: the same, at the block's last frame, held to 1, Q28 */
     int32_t amp[VS_CTL];                        /* AMP: product of 1 - depth / 127 x (1 - v) / 2, Q15 */
+    uint8_t hold;                               /* 1: the pitch steps (sa, s2) are the same all block (Synth2 49ce6d1) */
 } lfo_mod_t;
 
 /* ---- what a control block needs from the patch, worked out once for all voices */
@@ -714,8 +718,8 @@ static void note_on(vs_engine_t *e, const blk_t *b, uint32_t note, uint32_t vel,
     uint32_t any = 0;
     for (i = 0; i < VS_NV; i++) any |= e->v[i].active && e->v[i].gate;
     if (!any && keysync) {              /* KEY SYNC: the first note of a phrase restarts the LFO (not an arp step) */
-        if (e->ev[VS_P_LFO1_KEYSYNC]) vs_lfo_restart(&e->lfo[0]);
-        if (e->ev[VS_P_LFO2_KEYSYNC]) vs_lfo_restart(&e->lfo[1]);
+        if (e->ev[VS_P_LFO1_KEYSYNC]) { vs_lfo_restart(&e->lfo[0]); vs_lfo_amp_snap(&e->lfo_amp[0]); }   /* (on AMP: no ramp) */
+        if (e->ev[VS_P_LFO2_KEYSYNC]) { vs_lfo_restart(&e->lfo[1]); vs_lfo_amp_snap(&e->lfo_amp[1]); }
     }
     const int32_t mode = e->ev[VS_P_PLAY_MODE];
     /* a fresh note glides from its voice's own last pitch (AUTO: never); a mono note change always glides */
@@ -774,8 +778,8 @@ static void arp_note_on(vs_engine_t *e, uint32_t note, uint32_t vel)
     uint32_t i;
     if (!e->arp_n) {
         e->arp_step = -1; e->arp_count = 0; e->arp_dir = 1;
-        if (e->ev[VS_P_LFO1_KEYSYNC]) vs_lfo_restart(&e->lfo[0]);
-        if (e->ev[VS_P_LFO2_KEYSYNC]) vs_lfo_restart(&e->lfo[1]);
+        if (e->ev[VS_P_LFO1_KEYSYNC]) { vs_lfo_restart(&e->lfo[0]); vs_lfo_amp_snap(&e->lfo_amp[0]); }   /* (on AMP: no ramp) */
+        if (e->ev[VS_P_LFO2_KEYSYNC]) { vs_lfo_restart(&e->lfo[1]); vs_lfo_amp_snap(&e->lfo_amp[1]); }
     }
     for (i = 0; i < e->arp_n; i++) if (e->arp_keys[i] == note) return;
     if (e->arp_n < 32u) {                       /* sorted in */
@@ -1259,8 +1263,18 @@ static void voice_block(vs_engine_t *e, vs_voice_t *v, const blk_t *b, int32_t *
         return;
     }
 
-    /* ---- the oscillators: FM, RING, SYNC or the mod env on, a frame at a time; else each its own loop */
-    if (b->cross) {
+    /* ---- the oscillators: FM, RING, SYNC or the mod env on, a frame at a time; else each its own loop. An LFO on pitch
+       alone whose steps hold over the block (Synth2 49ce6d1) is the static case: its steps' ratios once, then each
+       oscillator, its copies and the SUB their own loop (the same arithmetic as the frame-by-frame paths, bit for bit:
+       tests/run_same.sh) */
+    if (b->cross && b->lm && b->lm->hold && !b->menv_on && !b->r_pw && !b->r_fm && !b->ring && !b->sync && !b->fm_dev) {
+        const uint32_t keep1 = v->inc1, keep2 = v->inc2;
+        if (b->r_p1) v->inc1 = vs_pitch_steps(v->inc1b, b->bend_steps + b->lm->sa[0]) & VS_OSC1_PHASE_MASK;
+        if (b->r_p2) v->inc2 = vs_pitch_steps(v->inc2b, b->bend_steps + b->lm->sa[0] + b->lm->s2[0]);
+        osc_plain(v, b, o1, o2, n, 0);
+        v->inc1 = keep1; v->inc2 = keep2;
+    }
+    else if (b->cross) {
         mod_t mo = {0, 0, 0, 0};
         uint32_t i1v[VS_CTL], i2v[VS_CTL], wv[VS_CTL], dv[VS_CTL], f;
         const lfo_mod_t *lm = b->lm;
@@ -1468,6 +1482,9 @@ static void lfo_block(vs_engine_t *e, const blk_t *b, lfo_mod_t *lm, int32_t pan
         vs_lfo_render(&e->lfo[k], n, (uint32_t)vs_clamp(p[k ? VS_P_LFO2_TYPE : VS_P_LFO1_TYPE], 0, 6), inc, lv[k],
                       pitch ? st[k] : 0, (int32_t)VS_LFO_STEPS[depth],
                       dest == 4);
+        /* on AMP (with DEPTH above 0): the original's control grid (vs_lfo.h); else its next AMP block starts afresh */
+        if (b->lfo_dest[k] == 4u) vs_lfo_amp(&e->lfo_amp[k], lv[k], n, (uint32_t)vs_clamp(p[k ? VS_P_LFO2_TYPE : VS_P_LFO1_TYPE], 0, 6), inc, e->bpos);
+        else vs_lfo_amp_snap(&e->lfo_amp[k]);
     }
     for (i = 0; i < n; i++) {
         int32_t sa = 0, s2 = 0, pw = 0, fm = 0, cu = 0, am = 32768, ps = 0;
@@ -1495,6 +1512,8 @@ static void lfo_block(vs_engine_t *e, const blk_t *b, lfo_mod_t *lm, int32_t pan
             pan[1][i] = (int32_t)((qq >= 0 ? (1 << 28) - qq : (1 << 28) - (qq >> 1)) >> 12);
         } else pan[0][i] = pan[1][i] = 65536;
     }
+    lm->hold = 1;                               /* an LFO on pitch plays whole steps: a square, or a slow one, often holds one */
+    for (i = 1; i < n; i++) if (lm->sa[i] != lm->sa[0] || lm->s2[i] != lm->s2[0]) { lm->hold = 0; break; }
     q = vs_clamp(p[VS_P_PAN], 0, 127) - 64;
     q = q < 0 ? q * 1024 : (q * 65536 + 31) / 63;   /* Q16 */
     pl = q > 0 ? 65536 - q : 65536; pr = q < 0 ? 65536 + q : 65536;
@@ -1559,7 +1578,7 @@ void vs_engine_render(vs_engine_t *e, int32_t *out, uint32_t n)
     VS_PAR_CHECK();                             /* a CPU1 that faulted or misread since: one core from now */
     for (pos = 0; pos < n; ) {
         uint32_t m = n - pos < VS_CTL ? n - pos : VS_CTL;
-        int32_t tgt, left, bus[VS_CTL], busl[VS_CTL], busr[VS_CTL];
+        int32_t tgt, left, bus[VS_CTL], busl[VS_CTL], busr[VS_CTL], g0, gstep;
         uint32_t t0, t1;
         blk_t b;
         lfo_mod_t lm;
@@ -1584,6 +1603,24 @@ void vs_engine_render(vs_engine_t *e, int32_t *out, uint32_t n)
         left = e->cut_tgt - e->cut;
         if (!act || (left < 0 ? -left : left) <= e->cut_rate) e->cut = e->cut_tgt;
         else e->cut += left > 0 ? e->cut_rate : -e->cut_rate;
+        /* AMP GAIN glides to a new value over 20 ms, linearly in the linear gain (Synth2 5a7765b, Synth.hpp Glide);
+           it snaps unless a voice sounded at the end of the last block. While it moves, the voices play at gain 1 and
+           their mix takes the ramp (g0 + gstep x frame); still, the voices take the gain as without a glide */
+        {
+            const int32_t gt = (int32_t)VS_AMP_GAIN_Q12[vs_clamp(e->ev[VS_P_AMP_GAIN], 0, 127)] << 12;
+            int32_t gl;
+            if (gt != e->gain_tgt) {
+                const int32_t d = gt - e->gain_v;
+                e->gain_tgt = gt;
+                e->gain_rate = (d < 0 ? -d : d) / 882;              /* |d| / (0.02 s x fs) a frame */
+            }
+            if (!e->heard) e->gain_v = e->gain_tgt;
+            g0 = e->gain_v;
+            gl = e->gain_tgt - e->gain_v;
+            if ((gl < 0 ? -gl : gl) <= e->gain_rate * (int32_t)m) { e->gain_v = e->gain_tgt; gstep = gl / (int32_t)m; }
+            else { gstep = gl > 0 ? e->gain_rate : -e->gain_rate; e->gain_v += gstep * (int32_t)m; }
+            if (gstep) b.gain = (int32_t)(VS_OSC_AMP_Q15 * 2u);   /* gain 1 (VS_AMP_GAIN_Q12 4096) */
+        }
         for (i = 0; i < VS_CTL; i++) bus[i] = busl[i] = busr[i] = 0;
         t0 = VS_TICKS();
         {
@@ -1599,6 +1636,18 @@ void vs_engine_render(vs_engine_t *e, int32_t *out, uint32_t n)
                 for (k = 0; k < par_job.n; k++) voice_block(e, &e->v[par_job.idx[k]], &b, bus, busl, busr, m);
             else if (VS_PAR_JOIN())             /* (0: CPU1 retired mid-job; its voices' block is dropped) */
                 for (i = 0; i < m; i++) { bus[i] += par_job.bus[i]; busl[i] += par_job.busl[i]; busr[i] += par_job.busr[i]; }
+        }
+        if (gstep)                              /* the gain glides: one ramp on the mix for every voice */
+            for (i = 0; i < m; i++) {
+                const int32_t g = g0 + gstep * (int32_t)i;    /* Q24 */
+                bus[i] = (int32_t)(((int64_t)bus[i] * g) >> 24);
+                busl[i] = (int32_t)(((int64_t)busl[i] * g) >> 24);
+                busr[i] = (int32_t)(((int64_t)busr[i] * g) >> 24);
+            }
+        {
+            uint32_t h = 0;
+            for (i = 0; i < VS_NV; i++) h |= e->v[i].active;
+            e->heard = (uint8_t)(h != 0u);
         }
         t1 = VS_TICKS();
         e->t_voice += t1 - t0;
@@ -1631,6 +1680,8 @@ void vs_engine_render(vs_engine_t *e, int32_t *out, uint32_t n)
         e->patch = e->pending;
         vs_bus_clear(&e->bus);                  /* the delay's echoes fade out (Synth::ClearDelay) */
         e->cut = e->cut_tgt = KNOB(e->patch.v[VS_P_FLT_FREQ]);
+        e->gain_v = e->gain_tgt = (int32_t)VS_AMP_GAIN_Q12[vs_clamp(e->patch.v[VS_P_AMP_GAIN], 0, 127)] << 12;   /* (no glide across a switch) */
+        e->heard = 0;
         e->load_req = 0;
     }
 }

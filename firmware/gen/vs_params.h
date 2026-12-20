@@ -263,8 +263,8 @@ static const char VS_CHOICE[79][8] = {
     "LEGATO", "OSC2", "OSC1+2", "FILTER", "AMP", "P/W", "FM", "PAN",
     "SAW", "TRI", "SQUARE", "S&H", "SMOOTH", "SINE", "RAMP", "OSC2",
     "OSC1+2", "FILTER", "AMP", "P/W", "FM", "PAN", "SAW", "TRI",
-    "SQUARE", "S&H", "SMOOTH", "SINE", "RAMP", "1PH", "2PH", "3PH",
-    "4PH", "OSC2", "FM", "P/W", "AD1", "AD2", "DD", "DECI",
+    "SQUARE", "S&H", "SMOOTH", "SINE", "RAMP", "x1", "x2", "x2",
+    "x4", "OSC2", "FM", "P/W", "AD1", "AD2", "DD", "DECI",
     "RM", "COMP", "PH1", "PH2", "PH3", "PH4", "ST", "X",
     "PP", "SINE", "TRI", "SAW", "SQUARE", "0", "-1",
 };

@@ -38,6 +38,7 @@ int main(int argc, char **argv)
         else if (nev < 4096 && !strcmp(w, "off")) { sscanf(line, "%*s %ld %d", &f, &a); evs[nev].frame = f; evs[nev].kind = 1; evs[nev++].a = a; }
         else if (nev < 4096 && !strcmp(w, "bend")) { sscanf(line, "%*s %ld %d", &f, &a); evs[nev].frame = f; evs[nev].kind = 2; evs[nev++].a = a; }
         else if (nev < 4096 && !strcmp(w, "pedal")) { sscanf(line, "%*s %ld %d", &f, &a); evs[nev].frame = f; evs[nev].kind = 3; evs[nev++].a = a; }
+        else if (nev < 4096 && !strcmp(w, "set")) { sscanf(line, "%*s %ld %d %d", &f, &a, &b); evs[nev].frame = f; evs[nev].kind = 4; evs[nev].a = a; evs[nev++].b = b; }
         else { fprintf(stderr, "vs_render: %s?\n", w); return 2; }
     }
     fclose(in);
@@ -51,7 +52,8 @@ int main(int argc, char **argv)
             if (evs[next].kind == 0) vs_engine_note_on(&eng, (uint32_t)evs[next].a, (uint32_t)evs[next].b);
             else if (evs[next].kind == 1) vs_engine_note_off(&eng, (uint32_t)evs[next].a);
             else if (evs[next].kind == 2) eng.bend14 = evs[next].a - 8192;
-            else vs_engine_sustain(&eng, evs[next].a);
+            else if (evs[next].kind == 3) vs_engine_sustain(&eng, evs[next].a);
+            else vs_param_set(&eng.patch, (uint32_t)evs[next].a, evs[next].b);   /* a knob moved (the main loop's store) */
         }
         memset(buf, 0, sizeof buf);
         vs_engine_render(&eng, buf, 16);

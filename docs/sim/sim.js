@@ -17,9 +17,9 @@
 //   EXTENDED (P2): the strip under the panel (name, colour, star, LFO FADEs, HOME's knobs) edits the sound as a PLAY;
 //           WRITE puts it in a slot (vs_xfer.h WRITE, the slot's name read first); the LCD's second line reads out a
 //           value as the FM-1 shows it (wsim_param_text); the library's Edit / Keep come over a BroadcastChannel.
-import { Link, frame, parse, CMD } from './link.js?v=20261219232300';
-import { createPanel } from './oxo/panel.js?v=20261219232300';
-import { makePatch, unpack7, COLOURS, HOME_DEF, NAME } from './oxo/patch.js?v=20261219232300';
+import { Link, frame, parse, CMD } from './link.js?v=20261220193250';
+import { createPanel } from './oxo/panel.js?v=20261220193250';
+import { makePatch, unpack7, COLOURS, HOME_DEF, NAME } from './oxo/patch.js?v=20261220193250';
 
 let M, pull, ctx, node, fbPtr, pullBuf;
 let apiKeys, apiBtn, apiEnc, apiMidi, apiSysex, sxBuf;
@@ -65,7 +65,7 @@ async function boot() {
     document.getElementById('mode').textContent = 'Not built: run sh sim/build.sh';
     return;
   }
-  M = await MVsynth2({ locateFile: (path) => path + '?v=20261219232300' });   // the .wasm with the build stamp too
+  M = await MVsynth2({ locateFile: (path) => path + '?v=20261220193250' });   // the .wasm with the build stamp too
   pull    = M.cwrap('wsim_pull', 'number', ['number', 'number']);
   apiKeys = M.cwrap('wsim_keys', null, ['number']);
   apiBtn  = M.cwrap('wsim_btn',  null, ['number', 'number']);
@@ -95,7 +95,7 @@ function startAudio() {
   if (ctx) { ctx.resume(); return; }
   // the engine's fixed 44.1 kHz (a context's default 48 kHz would play sharp and drift)
   ctx = new AudioContext({ sampleRate: FS, latencyHint: 'interactive' });
-  ctx.audioWorklet.addModule('audio-worklet.js?v=20261219232300').then(() => {
+  ctx.audioWorklet.addModule('audio-worklet.js?v=20261220193250').then(() => {
     node = new AudioWorkletNode(ctx, 'mvsynth2', { outputChannelCount: [2] });
     gain = ctx.createGain();
     node.connect(gain).connect(ctx.destination);
@@ -115,7 +115,7 @@ function sysexIn(m) {                            // a whole F0..F7 message into 
 
 // ---- the Synth2 panel ----
 async function initPanel() {
-  const layout = await (await fetch('oxo/panel-layout.json?v=20261219232300')).json();
+  const layout = await (await fetch('oxo/panel-layout.json?v=20261220193250')).json();
   codec = makePatch(layout.params);
   panel = createPanel(document.getElementById('oxo'), layout, {
     onChange: (id, v) => { panelEdit(id, v); showReadout(id); },

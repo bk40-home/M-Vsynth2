@@ -5,6 +5,7 @@
 // A script (tools/compare/cases.py writes them; tests/vs_render.c plays the same file through the firmware's engine):
 //   p ID VALUE          a patch value (all before the first event)
 //   on FRAME NOTE VEL   off FRAME NOTE   bend FRAME VALUE14   pedal FRAME 0|1      (FRAME: a multiple of 16)
+//   set FRAME ID VALUE  a patch value changed at that frame (a knob moved: the gain glide's cases)
 //   len FRAMES          the length (a multiple of 256)
 // It plays as the FM-1 does: host blocks of 256 frames, events on the 16-frame grid.
 #include "Synth.hpp"
@@ -36,6 +37,7 @@ int main(int argc, char **argv) {
         else if (w == "off") { s >> f >> a; evs.push_back({f, 1, a, 0}); }
         else if (w == "bend") { s >> f >> a; evs.push_back({f, 2, a, 0}); }
         else if (w == "pedal") { s >> f >> a; evs.push_back({f, 3, a, 0}); }
+        else if (w == "set") { s >> f >> a >> b; evs.push_back({f, 4, a, b}); }
         else return std::fprintf(stderr, "ref_render: %s?\n", w.c_str()), 2;
     }
     std::vector<float> l(size_t(len), 0.f), r(size_t(len), 0.f), out(size_t(len) * 2);
@@ -47,7 +49,8 @@ int main(int argc, char **argv) {
             if (e.kind == 0) synth.NoteOn(e.a, e.b);
             else if (e.kind == 1) synth.NoteOff(e.a);
             else if (e.kind == 2) synth.PitchBend(e.a);
-            else synth.SetSustain(e.a != 0);
+            else if (e.kind == 3) synth.SetSustain(e.a != 0);
+            else synth.SetParam(e.a, e.b);
         }
         synth.Render(l.data() + pos, r.data() + pos, 16);
     }
