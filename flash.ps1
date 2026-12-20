@@ -43,7 +43,7 @@ param(
     [switch]$NoInstall,
     [string]$Bank = "",
     [switch]$Serve,
-    [int]$ServePort = 8000,
+    [int]$ServePort = 8000,   # 8000 = M-Vsynth2, 8001 = M-vance (as C:\GitHub\serve-sime.ps1), so both can run at once
     [string]$Port = "",
     [switch]$NoPause,
     [string]$Defs = "",
