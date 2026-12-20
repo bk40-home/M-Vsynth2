@@ -19,6 +19,7 @@ void wsim_keys(uint32_t mask);
 void wsim_btn(int id, int down);
 void wsim_enc(int id, int detents);
 void wsim_sysex_in(const uint8_t *p, int n);
+const char *wsim_param_text(int id, int v, int tempo_sync, int fx_type);
 
 static uint32_t checks, fails, steps;
 static uint8_t ident[64];
@@ -78,6 +79,8 @@ void wsim_test_yield(void)
     if (steps == 1100) { ok(edit_n == 1, "LINK is answered with one EDIT (what plays)"); wsim_enc(2, 4); return; }
     if (steps == 1160) {
         ok(edit_n == 2 && memcmp(edit[0], edit[1], 151) != 0, "a knob turned while linked: one EDIT with the change");
+        ok(strcmp(wsim_param_text(14, 5, 0, 0), "SH101") == 0 && wsim_param_text(19, 64, 0, 0)[0] && !wsim_param_text(200, 0, 0, 0)[0],
+           "a value as the panel shows it (wsim_param_text: the web editor's readout)");
         printf("%u checks, %u failed\n", checks, fails);
         exit(fails ? 1 : 0);
     }

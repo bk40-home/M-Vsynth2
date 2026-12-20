@@ -1,0 +1,13 @@
+{
+ "_doc": "M-Vsynth2's changes on top of Oxo Synth2's panel (tools/oxo_panel_extract.py applies them). Keep this small: anything that is Synth2's stays in third_party/oxo_synth2.",
+ "title": {"name": "M-Vsynth2", "sub": "Virtual Analog", "badge": "Synth2's panel, on the FM-1"},
+ "defaultTheme": "Synth2",
+ "lfoIcons": ["sawDown", "tri", "square", "sampleHold", "smooth", "sine", "ramp"],
+ "changes": [
+  {"_why": "M-Vsynth2's filter type 5 (docs/SH101_FILTER.md)",
+   "section": "filter", "k": "ledradio", "id": 14, "op": "append_option", "option": {"v": 5, "label": "SH101"}},
+  {"_why": "LFO shape displays: in Synth2 master, not yet in the pinned submodule",
+   "section": "lfo", "k": "wavedisplay", "id": 42, "op": "add_if_missing", "item": {"k": "wavedisplay", "id": 42, "x": 42, "y": 30}},
+  {"section": "lfo", "k": "wavedisplay", "id": 47, "op": "add_if_missing", "item": {"k": "wavedisplay", "id": 47, "x": 270, "y": 30}}
+ ]
+}

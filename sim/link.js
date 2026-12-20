@@ -14,6 +14,7 @@
 //   report  a device's EDIT (an edit there) becomes `cur` and goes to the other device
 //   push    tick(): a device marked stale gets PLAY(cur), one at a time (the next after its ACK)
 //   renew   every RENEW_MS: LINK again; its dump is taken as a report (an edit made meanwhile is kept, not undone)
+//   local   the page's own edit (sim.js, the Synth2 panel): becomes `cur`, pushed to both
 // No DOM here: sim.js drives it, sim/link-test.mjs tests it with pretend devices.
 
 export const RENEW_MS = 20000;            // the firmware's link lapses at 30 s (vs_xfer.h VS_XF_LINK_HOLD)
@@ -95,6 +96,13 @@ export class Link {
     this.cur = rec; this.curKey = key;
     for (const d of [this.sim, this.fm1]) if (d !== from && d.has !== key) d.stale = true;
     this.onChange(why);
+  }
+
+  // the page changed the sound itself (the Synth2 panel, a parameter with no CC): both devices get PLAY(rec)
+  local(rec) {
+    const key = keyOf(rec);
+    this.cur = rec; this.curKey = key;
+    for (const d of [this.sim, this.fm1]) if (d.has !== key) d.stale = true;
   }
 
   // every ~30 ms: pushes, ACK timeouts, renewals, the sim's link once it has the sound

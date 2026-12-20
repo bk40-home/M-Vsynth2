@@ -1,0 +1,2998 @@
+{
+ "generated": "tools/oxo_panel_extract.py: do not edit by hand",
+ "credit": "Layout and themes from Oxo Synth2 (github.com/chab/oxo_synth2), MIT, (c) 2026 Francois Chabloz",
+ "design": {
+  "w": 770,
+  "h": 560
+ },
+ "title": {
+  "name": "M-Vsynth2",
+  "sub": "Virtual Analog",
+  "badge": "Synth2's panel, on the FM-1"
+ },
+ "sections": [
+  {
+   "key": "oscillators",
+   "title": "Oscillators",
+   "x": 6,
+   "y": 34,
+   "w": 312,
+   "h": 240,
+   "items": [
+    {
+     "k": "divider",
+     "x1": 166,
+     "y1": 22,
+     "x2": 166,
+     "y2": 76
+    },
+    {
+     "k": "divider",
+     "x1": 8,
+     "y1": 78,
+     "x2": 304,
+     "y2": 78
+    },
+    {
+     "k": "divider",
+     "x1": 212,
+     "y1": 84,
+     "x2": 212,
+     "y2": 234
+    },
+    {
+     "k": "divider",
+     "x1": 8,
+     "y1": 163,
+     "x2": 204,
+     "y2": 163
+    },
+    {
+     "k": "badge",
+     "text": "1",
+     "x": 14,
+     "y": 36
+    },
+    {
+     "k": "waveradio",
+     "id": 0,
+     "shapes": [
+      {
+       "v": 0,
+       "icon": "sine"
+      },
+      {
+       "v": 1,
+       "icon": "saw"
+      },
+      {
+       "v": 2,
+       "icon": "pulse"
+      },
+      {
+       "v": 3,
+       "icon": "tri"
+      }
+     ],
+     "x": 50,
+     "y": 40
+    },
+    {
+     "k": "knob",
+     "id": 76,
+     "label": "det",
+     "x": 100,
+     "y": 36,
+     "size": 24
+    },
+    {
+     "k": "knob",
+     "id": 45,
+     "label": "FM",
+     "x": 136,
+     "y": 36,
+     "size": 24
+    },
+    {
+     "k": "label",
+     "text": "sub",
+     "x": 186,
+     "y": 24
+    },
+    {
+     "k": "waveradio",
+     "id": 96,
+     "shapes": [
+      {
+       "v": 0,
+       "icon": "sine"
+      },
+      {
+       "v": 1,
+       "icon": "tri"
+      },
+      {
+       "v": 2,
+       "icon": "saw"
+      },
+      {
+       "v": 3,
+       "icon": "square"
+      }
+     ],
+     "x": 208,
+     "y": 44
+    },
+    {
+     "k": "knob",
+     "id": 95,
+     "label": "sub",
+     "x": 260,
+     "y": 36,
+     "size": 24
+    },
+    {
+     "k": "ledradio",
+     "id": 97,
+     "options": [
+      {
+       "v": 0,
+       "label": "0oct"
+      },
+      {
+       "v": 1,
+       "label": "-1oct"
+      }
+     ],
+     "horizontal": true,
+     "trailing": false,
+     "labels": true,
+     "row": 13,
+     "x": 234,
+     "y": 70
+    },
+    {
+     "k": "badge",
+     "text": "2",
+     "x": 14,
+     "y": 94
+    },
+    {
+     "k": "waveradio",
+     "id": 1,
+     "shapes": [
+      {
+       "v": 1,
+       "icon": "saw"
+      },
+      {
+       "v": 2,
+       "icon": "pulse"
+      },
+      {
+       "v": 3,
+       "icon": "tri"
+      },
+      {
+       "v": 4,
+       "icon": "noise"
+      }
+     ],
+     "x": 50,
+     "y": 98
+    },
+    {
+     "k": "toggle",
+     "id": 7,
+     "label": "ring",
+     "x": 104,
+     "y": 94,
+     "w": 40
+    },
+    {
+     "k": "toggle",
+     "id": 6,
+     "label": "sync",
+     "x": 150,
+     "y": 94,
+     "w": 40
+    },
+    {
+     "k": "display",
+     "id": 9,
+     "x": 260,
+     "y": 90,
+     "w": 32,
+     "fmt": "02"
+    },
+    {
+     "k": "label",
+     "text": "key shift",
+     "x": 260,
+     "y": 106
+    },
+    {
+     "k": "toggle",
+     "id": 4,
+     "label": "track",
+     "x": 36,
+     "y": 136,
+     "w": 52
+    },
+    {
+     "k": "knob",
+     "id": 2,
+     "label": "pitch",
+     "x": 104,
+     "y": 132,
+     "size": 24
+    },
+    {
+     "k": "knob",
+     "id": 3,
+     "label": "fine",
+     "x": 146,
+     "y": 132,
+     "size": 24
+    },
+    {
+     "k": "knob",
+     "id": 5,
+     "label": "mix",
+     "x": 238,
+     "y": 132,
+     "size": 24
+    },
+    {
+     "k": "knob",
+     "id": 8,
+     "label": "p/w",
+     "x": 282,
+     "y": 132,
+     "size": 24
+    },
+    {
+     "k": "toggle",
+     "id": 10,
+     "label": "m.env",
+     "x": 36,
+     "y": 184,
+     "w": 52
+    },
+    {
+     "k": "knob",
+     "id": 12,
+     "label": "A",
+     "x": 104,
+     "y": 184,
+     "size": 24
+    },
+    {
+     "k": "knob",
+     "id": 13,
+     "label": "D",
+     "x": 140,
+     "y": 184,
+     "size": 24
+    },
+    {
+     "k": "knob",
+     "id": 11,
+     "label": "amt",
+     "x": 176,
+     "y": 184,
+     "size": 24
+    },
+    {
+     "k": "cycler",
+     "id": 71,
+     "label": "dest.",
+     "x": 36,
+     "y": 220,
+     "w": 52
+    },
+    {
+     "k": "ledradio",
+     "id": 71,
+     "options": [
+      {
+       "v": 0,
+       "label": "osc2"
+      },
+      {
+       "v": 1,
+       "label": "FM"
+      },
+      {
+       "v": 2,
+       "label": "p/w"
+      }
+     ],
+     "horizontal": true,
+     "trailing": false,
+     "labels": true,
+     "row": 13,
+     "x": 126,
+     "y": 220
+    },
+    {
+     "k": "knob",
+     "id": 91,
+     "label": "phase",
+     "x": 238,
+     "y": 206,
+     "size": 24
+    },
+    {
+     "k": "knob",
+     "id": 72,
+     "label": "tune",
+     "x": 282,
+     "y": 206,
+     "size": 24
+    }
+   ]
+  },
+  {
+   "key": "lfo",
+   "title": "LFO",
+   "x": 6,
+   "y": 278,
+   "w": 312,
+   "h": 130,
+   "items": [
+    {
+     "k": "badge",
+     "text": "1",
+     "x": 14,
+     "y": 30,
+     "id": 57
+    },
+    {
+     "k": "wavedisplay",
+     "id": 42,
+     "x": 42,
+     "y": 30
+    },
+    {
+     "k": "cycler",
+     "id": 41,
+     "label": "dst",
+     "x": 78,
+     "y": 30,
+     "w": 32
+    },
+    {
+     "k": "knob",
+     "id": 43,
+     "label": "spd",
+     "x": 30,
+     "y": 62,
+     "size": 24
+    },
+    {
+     "k": "knob",
+     "id": 44,
+     "label": "amt",
+     "x": 76,
+     "y": 62,
+     "size": 24
+    },
+    {
+     "k": "label",
+     "text": "-sync-",
+     "x": 52,
+     "y": 99
+    },
+    {
+     "k": "toggle",
+     "id": 67,
+     "label": "tempo",
+     "x": 30,
+     "y": 114,
+     "w": 46
+    },
+    {
+     "k": "toggle",
+     "id": 68,
+     "label": "key",
+     "x": 78,
+     "y": 114,
+     "w": 36
+    },
+    {
+     "k": "ledradio",
+     "id": 41,
+     "options": [
+      {
+       "v": 1,
+       "label": "osc2"
+      },
+      {
+       "v": 2,
+       "label": "osc1,2"
+      },
+      {
+       "v": 3,
+       "label": "filter"
+      },
+      {
+       "v": 4,
+       "label": "amp"
+      },
+      {
+       "v": 5,
+       "label": "p/w"
+      },
+      {
+       "v": 6,
+       "label": "FM"
+      },
+      {
+       "v": 7,
+       "label": "pan"
+      }
+     ],
+     "horizontal": false,
+     "trailing": false,
+     "labels": false,
+     "row": 13,
+     "x": 124,
+     "y": 72
+    },
+    {
+     "k": "labels",
+     "options": [
+      {
+       "v": 1,
+       "label": "osc2"
+      },
+      {
+       "v": 2,
+       "label": "osc1,2"
+      },
+      {
+       "v": 3,
+       "label": "filter"
+      },
+      {
+       "v": 4,
+       "label": "amp"
+      },
+      {
+       "v": 5,
+       "label": "p/w"
+      },
+      {
+       "v": 6,
+       "label": "FM"
+      },
+      {
+       "v": 7,
+       "label": "pan"
+      }
+     ],
+     "row": 13,
+     "x": 156,
+     "y": 72
+    },
+    {
+     "k": "ledradio",
+     "id": 46,
+     "options": [
+      {
+       "v": 1,
+       "label": "osc2"
+      },
+      {
+       "v": 2,
+       "label": "osc1,2"
+      },
+      {
+       "v": 3,
+       "label": "filter"
+      },
+      {
+       "v": 4,
+       "label": "amp"
+      },
+      {
+       "v": 5,
+       "label": "p/w"
+      },
+      {
+       "v": 6,
+       "label": "FM"
+      },
+      {
+       "v": 7,
+       "label": "pan"
+      }
+     ],
+     "horizontal": false,
+     "trailing": true,
+     "labels": false,
+     "row": 13,
+     "x": 188,
+     "y": 72
+    },
+    {
+     "k": "cycler",
+     "id": 46,
+     "label": "dst",
+     "x": 234,
+     "y": 30,
+     "w": 32
+    },
+    {
+     "k": "wavedisplay",
+     "id": 47,
+     "x": 270,
+     "y": 30
+    },
+    {
+     "k": "badge",
+     "text": "2",
+     "x": 298,
+     "y": 30,
+     "id": 58
+    },
+    {
+     "k": "knob",
+     "id": 48,
+     "label": "spd",
+     "x": 236,
+     "y": 62,
+     "size": 24
+    },
+    {
+     "k": "knob",
+     "id": 49,
+     "label": "amt",
+     "x": 282,
+     "y": 62,
+     "size": 24
+    },
+    {
+     "k": "label",
+     "text": "-sync-",
+     "x": 260,
+     "y": 99
+    },
+    {
+     "k": "toggle",
+     "id": 69,
+     "label": "tempo",
+     "x": 236,
+     "y": 114,
+     "w": 46
+    },
+    {
+     "k": "toggle",
+     "id": 70,
+     "label": "key",
+     "x": 284,
+     "y": 114,
+     "w": 36
+    }
+   ]
+  },
+  {
+   "key": "wheelMidi",
+   "title": "Wheel / MIDI",
+   "x": 6,
+   "y": 412,
+   "w": 536,
+   "h": 66,
+   "items": [
+    {
+     "k": "label",
+     "text": "p.b range",
+     "x": 32,
+     "y": 28
+    },
+    {
+     "k": "display",
+     "id": 40,
+     "x": 32,
+     "y": 46,
+     "w": 30,
+     "fmt": "02"
+    },
+    {
+     "k": "label",
+     "text": "src1",
+     "x": 82,
+     "y": 31
+    },
+    {
+     "k": "src",
+     "id": 86,
+     "x": 158,
+     "y": 31,
+     "w": 120
+    },
+    {
+     "k": "label",
+     "text": "->",
+     "x": 228,
+     "y": 31
+    },
+    {
+     "k": "dst",
+     "id": 87,
+     "x": 298,
+     "y": 31,
+     "w": 120
+    },
+    {
+     "k": "label",
+     "text": "src2",
+     "x": 82,
+     "y": 51
+    },
+    {
+     "k": "src",
+     "id": 88,
+     "x": 158,
+     "y": 51,
+     "w": 120
+    },
+    {
+     "k": "label",
+     "text": "->",
+     "x": 228,
+     "y": 51
+    },
+    {
+     "k": "dst",
+     "id": 89,
+     "x": 298,
+     "y": 51,
+     "w": 120
+    },
+    {
+     "k": "knob",
+     "id": 50,
+     "label": "sens1",
+     "x": 400,
+     "y": 34,
+     "size": 22
+    },
+    {
+     "k": "knob",
+     "id": 51,
+     "label": "sens2",
+     "x": 446,
+     "y": 34,
+     "size": 22
+    }
+   ]
+  },
+  {
+   "key": "amplifier",
+   "title": "Amplifier",
+   "x": 324,
+   "y": 34,
+   "w": 218,
+   "h": 80,
+   "items": [
+    {
+     "k": "knob",
+     "id": 25,
+     "label": "A",
+     "x": 20,
+     "y": 40,
+     "size": 24
+    },
+    {
+     "k": "knob",
+     "id": 26,
+     "label": "D",
+     "x": 55,
+     "y": 40,
+     "size": 24
+    },
+    {
+     "k": "knob",
+     "id": 27,
+     "label": "S",
+     "x": 90,
+     "y": 40,
+     "size": 24
+    },
+    {
+     "k": "knob",
+     "id": 28,
+     "label": "R",
+     "x": 125,
+     "y": 40,
+     "size": 24
+    },
+    {
+     "k": "knob",
+     "id": 29,
+     "label": "gain",
+     "x": 162,
+     "y": 40,
+     "size": 24
+    },
+    {
+     "k": "knob",
+     "id": 30,
+     "label": "vel",
+     "x": 198,
+     "y": 40,
+     "size": 24
+    }
+   ]
+  },
+  {
+   "key": "filter",
+   "title": "Filter",
+   "x": 324,
+   "y": 118,
+   "w": 218,
+   "h": 156,
+   "items": [
+    {
+     "k": "knob",
+     "id": 15,
+     "label": "A",
+     "x": 20,
+     "y": 44,
+     "size": 24
+    },
+    {
+     "k": "knob",
+     "id": 16,
+     "label": "D",
+     "x": 52,
+     "y": 44,
+     "size": 24
+    },
+    {
+     "k": "knob",
+     "id": 17,
+     "label": "S",
+     "x": 84,
+     "y": 44,
+     "size": 24
+    },
+    {
+     "k": "knob",
+     "id": 18,
+     "label": "R",
+     "x": 116,
+     "y": 44,
+     "size": 24
+    },
+    {
+     "k": "knob",
+     "id": 21,
+     "label": "amt",
+     "x": 150,
+     "y": 44,
+     "size": 24
+    },
+    {
+     "k": "cycler",
+     "id": 14,
+     "label": "type",
+     "x": 196,
+     "y": 30,
+     "w": 36
+    },
+    {
+     "k": "ledradio",
+     "id": 14,
+     "options": [
+      {
+       "v": 0,
+       "label": "LP12"
+      },
+      {
+       "v": 1,
+       "label": "LP24"
+      },
+      {
+       "v": 2,
+       "label": "HP12"
+      },
+      {
+       "v": 3,
+       "label": "BP12"
+      },
+      {
+       "v": 4,
+       "label": "LPDL"
+      },
+      {
+       "v": 5,
+       "label": "SH101"
+      }
+     ],
+     "horizontal": false,
+     "trailing": false,
+     "labels": true,
+     "row": 14,
+     "x": 196,
+     "y": 82
+    },
+    {
+     "k": "knob",
+     "id": 19,
+     "label": "frq",
+     "x": 20,
+     "y": 106,
+     "size": 24
+    },
+    {
+     "k": "knob",
+     "id": 20,
+     "label": "res",
+     "x": 52,
+     "y": 106,
+     "size": 24
+    },
+    {
+     "k": "knob",
+     "id": 23,
+     "label": "sat",
+     "x": 84,
+     "y": 106,
+     "size": 24
+    },
+    {
+     "k": "knob",
+     "id": 22,
+     "label": "trk",
+     "x": 116,
+     "y": 106,
+     "size": 24
+    },
+    {
+     "k": "toggle",
+     "id": 24,
+     "label": "vel",
+     "x": 150,
+     "y": 112,
+     "w": 36
+    }
+   ]
+  },
+  {
+   "key": "arpeggiator",
+   "title": "Arpeggiator",
+   "x": 324,
+   "y": 278,
+   "w": 218,
+   "h": 130,
+   "items": [
+    {
+     "k": "toggle",
+     "id": 59,
+     "label": "ON",
+     "x": 22,
+     "y": 30,
+     "w": 32
+    },
+    {
+     "k": "cycler",
+     "id": 31,
+     "label": "type",
+     "x": 66,
+     "y": 30,
+     "w": 40
+    },
+    {
+     "k": "cycler",
+     "id": 32,
+     "label": "range",
+     "x": 128,
+     "y": 30,
+     "w": 44
+    },
+    {
+     "k": "ledradio",
+     "id": 31,
+     "options": [
+      {
+       "v": 1,
+       "label": "updown"
+      },
+      {
+       "v": 2,
+       "label": "up"
+      },
+      {
+       "v": 3,
+       "label": "down"
+      },
+      {
+       "v": 4,
+       "label": "random"
+      }
+     ],
+     "horizontal": false,
+     "trailing": false,
+     "labels": true,
+     "row": 14,
+     "x": 40,
+     "y": 78
+    },
+    {
+     "k": "ledradio",
+     "id": 32,
+     "options": [
+      {
+       "v": 0,
+       "label": "1oct"
+      },
+      {
+       "v": 1,
+       "label": "2oct"
+      },
+      {
+       "v": 2,
+       "label": "3oct"
+      },
+      {
+       "v": 3,
+       "label": "4oct"
+      }
+     ],
+     "horizontal": false,
+     "trailing": false,
+     "labels": true,
+     "row": 14,
+     "x": 126,
+     "y": 78
+    },
+    {
+     "k": "knob",
+     "id": 33,
+     "label": "beat",
+     "x": 190,
+     "y": 36,
+     "size": 24
+    },
+    {
+     "k": "knob",
+     "id": 34,
+     "label": "gate",
+     "x": 190,
+     "y": 88,
+     "size": 24
+    }
+   ]
+  },
+  {
+   "key": "effect",
+   "title": "Effect",
+   "x": 548,
+   "y": 34,
+   "w": 216,
+   "h": 80,
+   "items": [
+    {
+     "k": "toggle",
+     "id": 77,
+     "label": "ON",
+     "x": 22,
+     "y": 40,
+     "w": 32
+    },
+    {
+     "k": "display",
+     "id": 78,
+     "x": 66,
+     "y": 40,
+     "w": 46,
+     "cycles": true,
+     "menu": true
+    },
+    {
+     "k": "knob",
+     "id": 79,
+     "label": "ctl1",
+     "x": 118,
+     "y": 36,
+     "size": 24
+    },
+    {
+     "k": "knob",
+     "id": 80,
+     "label": "ctl2",
+     "x": 154,
+     "y": 36,
+     "size": 24
+    },
+    {
+     "k": "knob",
+     "id": 81,
+     "label": "level",
+     "x": 190,
+     "y": 36,
+     "size": 24
+    }
+   ]
+  },
+  {
+   "key": "equalizer",
+   "title": "Equalizer / Pan",
+   "x": 548,
+   "y": 118,
+   "w": 216,
+   "h": 58,
+   "items": [
+    {
+     "k": "knob",
+     "id": 61,
+     "label": "freq",
+     "x": 24,
+     "y": 30,
+     "size": 22
+    },
+    {
+     "k": "knob",
+     "id": 62,
+     "label": "level",
+     "x": 66,
+     "y": 30,
+     "size": 22
+    },
+    {
+     "k": "knob",
+     "id": 63,
+     "label": "Q",
+     "x": 108,
+     "y": 30,
+     "size": 22
+    },
+    {
+     "k": "knob",
+     "id": 60,
+     "label": "tone",
+     "x": 150,
+     "y": 30,
+     "size": 22
+    },
+    {
+     "k": "knob",
+     "id": 90,
+     "label": "L-R",
+     "x": 192,
+     "y": 30,
+     "size": 22
+    }
+   ]
+  },
+  {
+   "key": "delay",
+   "title": "Tempo Delay",
+   "x": 548,
+   "y": 180,
+   "w": 216,
+   "h": 58,
+   "items": [
+    {
+     "k": "toggle",
+     "id": 65,
+     "label": "ON",
+     "x": 17,
+     "y": 32,
+     "w": 28
+    },
+    {
+     "k": "display",
+     "id": 82,
+     "x": 48,
+     "y": 32,
+     "w": 28,
+     "cycles": true,
+     "menu": true
+    },
+    {
+     "k": "knob",
+     "id": 35,
+     "label": "time",
+     "x": 84,
+     "y": 30,
+     "size": 22
+    },
+    {
+     "k": "knob",
+     "id": 83,
+     "label": "sprd",
+     "x": 111,
+     "y": 30,
+     "size": 22
+    },
+    {
+     "k": "knob",
+     "id": 36,
+     "label": "fdbk",
+     "x": 138,
+     "y": 30,
+     "size": 22
+    },
+    {
+     "k": "knob",
+     "id": 98,
+     "label": "tone",
+     "x": 165,
+     "y": 30,
+     "size": 22
+    },
+    {
+     "k": "knob",
+     "id": 37,
+     "label": "d/w",
+     "x": 192,
+     "y": 30,
+     "size": 22
+    }
+   ]
+  },
+  {
+   "key": "chorus",
+   "title": "Chorus / Flanger",
+   "x": 548,
+   "y": 242,
+   "w": 216,
+   "h": 58,
+   "items": [
+    {
+     "k": "toggle",
+     "id": 66,
+     "label": "ON",
+     "x": 17,
+     "y": 32,
+     "w": 28
+    },
+    {
+     "k": "display",
+     "id": 64,
+     "x": 48,
+     "y": 32,
+     "w": 28,
+     "cycles": true,
+     "menu": true
+    },
+    {
+     "k": "knob",
+     "id": 52,
+     "label": "time",
+     "x": 84,
+     "y": 30,
+     "size": 22
+    },
+    {
+     "k": "knob",
+     "id": 53,
+     "label": "depth",
+     "x": 111,
+     "y": 30,
+     "size": 22
+    },
+    {
+     "k": "knob",
+     "id": 54,
+     "label": "rate",
+     "x": 138,
+     "y": 30,
+     "size": 22
+    },
+    {
+     "k": "knob",
+     "id": 55,
+     "label": "fdbk",
+     "x": 165,
+     "y": 30,
+     "size": 22
+    },
+    {
+     "k": "knob",
+     "id": 56,
+     "label": "level",
+     "x": 192,
+     "y": 30,
+     "size": 22
+    }
+   ]
+  },
+  {
+   "key": "voice",
+   "title": "Voice",
+   "x": 548,
+   "y": 304,
+   "w": 216,
+   "h": 174,
+   "items": [
+    {
+     "k": "ledradio",
+     "id": 38,
+     "options": [
+      {
+       "v": 0,
+       "label": "poly"
+      },
+      {
+       "v": 1,
+       "label": "mono"
+      },
+      {
+       "v": 2,
+       "label": "legato"
+      }
+     ],
+     "horizontal": false,
+     "trailing": false,
+     "labels": true,
+     "row": 14,
+     "x": 34,
+     "y": 46
+    },
+    {
+     "k": "display",
+     "id": 94,
+     "x": 130,
+     "y": 38,
+     "w": 30
+    },
+    {
+     "k": "label",
+     "text": "poly",
+     "x": 130,
+     "y": 55
+    },
+    {
+     "k": "toggle",
+     "id": 73,
+     "label": "unison",
+     "x": 36,
+     "y": 100,
+     "w": 56
+    },
+    {
+     "k": "label",
+     "text": "portamento",
+     "x": 153,
+     "y": 77
+    },
+    {
+     "k": "knob",
+     "id": 39,
+     "label": "",
+     "x": 128,
+     "y": 100,
+     "size": 24
+    },
+    {
+     "k": "toggle",
+     "id": 74,
+     "label": "auto",
+     "x": 178,
+     "y": 100,
+     "w": 38
+    },
+    {
+     "k": "display",
+     "id": 93,
+     "x": 24,
+     "y": 138,
+     "w": 26
+    },
+    {
+     "k": "label",
+     "text": "num",
+     "x": 24,
+     "y": 155
+    },
+    {
+     "k": "knob",
+     "id": 75,
+     "label": "det",
+     "x": 68,
+     "y": 136,
+     "size": 24
+    },
+    {
+     "k": "knob",
+     "id": 92,
+     "label": "phase",
+     "x": 106,
+     "y": 136,
+     "size": 24
+    },
+    {
+     "k": "knob",
+     "id": 84,
+     "label": "sprd",
+     "x": 144,
+     "y": 136,
+     "size": 24
+    },
+    {
+     "k": "knob",
+     "id": 85,
+     "label": "pitch",
+     "x": 182,
+     "y": 136,
+     "size": 24
+    }
+   ]
+  }
+ ],
+ "bottom": {
+  "x": 6,
+  "y": 484,
+  "w": 758,
+  "h": 70
+ },
+ "assignTargets": [
+  76,
+  45,
+  95,
+  2,
+  12,
+  13,
+  11,
+  5,
+  8,
+  91,
+  15,
+  16,
+  17,
+  18,
+  19,
+  20,
+  21,
+  23,
+  22,
+  25,
+  26,
+  27,
+  28,
+  29,
+  79,
+  80,
+  81,
+  61,
+  62,
+  63,
+  60,
+  90,
+  35,
+  36,
+  37,
+  83,
+  98,
+  52,
+  53,
+  54,
+  55,
+  56,
+  39,
+  75,
+  92,
+  84,
+  85,
+  34,
+  43,
+  44,
+  48,
+  49
+ ],
+ "ccNames": {
+  "1": "mod wheel",
+  "2": "breath",
+  "4": "foot",
+  "5": "porta time",
+  "7": "volume",
+  "8": "balance",
+  "10": "pan",
+  "11": "expression",
+  "64": "sustain",
+  "65": "portamento",
+  "66": "sostenuto",
+  "67": "soft",
+  "71": "resonance",
+  "72": "release",
+  "73": "attack",
+  "74": "cutoff",
+  "91": "reverb",
+  "93": "chorus"
+ },
+ "lfoIcons": [
+  "sawDown",
+  "tri",
+  "square",
+  "sampleHold",
+  "smooth",
+  "sine",
+  "ramp"
+ ],
+ "centres": {
+  "2": 64,
+  "3": 64,
+  "9": 0,
+  "11": 64,
+  "21": 64,
+  "50": 64,
+  "51": 64,
+  "55": 64,
+  "60": 64,
+  "62": 64,
+  "72": 64,
+  "83": 64,
+  "84": 64,
+  "85": 24,
+  "90": 64,
+  "98": 64
+ },
+ "themeKeys": [
+  "panel",
+  "header",
+  "headerText",
+  "label",
+  "knobBody",
+  "knobGradient",
+  "knobDial",
+  "button",
+  "led",
+  "radio",
+  "displayText",
+  "displayTop",
+  "displayBottom"
+ ],
+ "themes": [
+  {
+   "name": "Synth2",
+   "colors": {
+    "panel": "#B7B79B",
+    "header": "#3B3B38",
+    "headerText": "#E6E0B8",
+    "label": "#1A1A0F",
+    "knobBody": "#171717",
+    "knobGradient": "#212121",
+    "knobDial": "#FFFFFF",
+    "button": "#363630",
+    "led": "#5CF266",
+    "radio": "#FF331A",
+    "displayText": "#73F2FF",
+    "displayTop": "#123D40",
+    "displayBottom": "#05171A"
+   }
+  },
+  {
+   "name": "Synth1",
+   "colors": {
+    "panel": "#C7C786",
+    "header": "#3B3B38",
+    "headerText": "#E6E0B8",
+    "label": "#1A1A0F",
+    "knobBody": "#171717",
+    "knobGradient": "#212121",
+    "knobDial": "#FF2D2D",
+    "button": "#363630",
+    "led": "#5CF266",
+    "radio": "#FF331A",
+    "displayText": "#73F2FF",
+    "displayTop": "#123D40",
+    "displayBottom": "#05171A"
+   }
+  },
+  {
+   "name": "Blue",
+   "colors": {
+    "panel": "#8AA7B8",
+    "header": "#1A1D26",
+    "headerText": "#9DA198",
+    "label": "#181A19",
+    "knobBody": "#171717",
+    "knobGradient": "#212121",
+    "knobDial": "#FFFFFF",
+    "button": "#363630",
+    "led": "#5CF266",
+    "radio": "#A4DE87",
+    "displayText": "#73F2FF",
+    "displayTop": "#24272F",
+    "displayBottom": "#1C1F26"
+   }
+  },
+  {
+   "name": "Gray Dark",
+   "colors": {
+    "panel": "#3F434D",
+    "header": "#5F5F60",
+    "headerText": "#D1D5D7",
+    "label": "#E4E7EC",
+    "knobBody": "#100F0F",
+    "knobGradient": "#151516",
+    "knobDial": "#B5B6B9",
+    "button": "#363630",
+    "led": "#8ED9B5",
+    "radio": "#F3F9F1",
+    "displayText": "#C2D3E1",
+    "displayTop": "#161A1A",
+    "displayBottom": "#0D100C"
+   }
+  },
+  {
+   "name": "Gray Light",
+   "colors": {
+    "panel": "#CECEC0",
+    "header": "#3B3B38",
+    "headerText": "#E6E0B8",
+    "label": "#1A1A0F",
+    "knobBody": "#171717",
+    "knobGradient": "#212121",
+    "knobDial": "#FFFFFF",
+    "button": "#363630",
+    "led": "#5CF266",
+    "radio": "#FF331A",
+    "displayText": "#73F2FF",
+    "displayTop": "#123D40",
+    "displayBottom": "#05171A"
+   }
+  },
+  {
+   "name": "Red",
+   "colors": {
+    "panel": "#A71818",
+    "header": "#474747",
+    "headerText": "#FFFFFF",
+    "label": "#FFFFFF",
+    "knobBody": "#171717",
+    "knobGradient": "#212121",
+    "knobDial": "#FFFFFF",
+    "button": "#363630",
+    "led": "#5CF266",
+    "radio": "#A4DE87",
+    "displayText": "#73F2FF",
+    "displayTop": "#24272F",
+    "displayBottom": "#1C1F26"
+   }
+  },
+  {
+   "name": "Warm",
+   "colors": {
+    "panel": "#313336",
+    "header": "#B78F0F",
+    "headerText": "#000000",
+    "label": "#E4E7EC",
+    "knobBody": "#1B1B1B",
+    "knobGradient": "#181818",
+    "knobDial": "#B5B6B9",
+    "button": "#363630",
+    "led": "#8ED9B5",
+    "radio": "#F3F9F1",
+    "displayText": "#C2D3E1",
+    "displayTop": "#161A1A",
+    "displayBottom": "#0D100C"
+   }
+  },
+  {
+   "name": "JP-8000",
+   "colors": {
+    "panel": "#304354",
+    "header": "#24262C",
+    "headerText": "#C6772D",
+    "label": "#E4E7EC",
+    "knobBody": "#1B1B1B",
+    "knobGradient": "#181818",
+    "knobDial": "#B5B6B9",
+    "button": "#363630",
+    "led": "#FAFFF2",
+    "radio": "#F5FBF3",
+    "displayText": "#C2D3E1",
+    "displayTop": "#161A1A",
+    "displayBottom": "#0D100C"
+   }
+  },
+  {
+   "name": "JP-8000 Dark",
+   "colors": {
+    "panel": "#191D25",
+    "header": "#24262C",
+    "headerText": "#C6772D",
+    "label": "#B6B6B6",
+    "knobBody": "#050505",
+    "knobGradient": "#050505",
+    "knobDial": "#919191",
+    "button": "#363630",
+    "led": "#FAFFF2",
+    "radio": "#F5FBF3",
+    "displayText": "#D1D6D0",
+    "displayTop": "#161A1A",
+    "displayBottom": "#0D100C"
+   }
+  },
+  {
+   "name": "Artvera - Blues",
+   "colors": {
+    "panel": "#0D415F",
+    "header": "#A0A0A0",
+    "headerText": "#112E40",
+    "label": "#B7D8EC",
+    "knobBody": "#112E40",
+    "knobGradient": "#112E40",
+    "knobDial": "#FEA307",
+    "button": "#0B3046",
+    "led": "#5CF266",
+    "radio": "#FEA307",
+    "displayText": "#FEA307",
+    "displayTop": "#092637",
+    "displayBottom": "#114564"
+   }
+  },
+  {
+   "name": "Artvera - FL1",
+   "colors": {
+    "panel": "#3A4145",
+    "header": "#242D32",
+    "headerText": "#727D83",
+    "label": "#939EA4",
+    "knobBody": "#1B1F21",
+    "knobGradient": "#1B1F21",
+    "knobDial": "#FEA307",
+    "button": "#232B30",
+    "led": "#5CF266",
+    "radio": "#FEA307",
+    "displayText": "#FEA307",
+    "displayTop": "#2E393F",
+    "displayBottom": "#1E2528"
+   }
+  },
+  {
+   "name": "Artvera - Pastel",
+   "colors": {
+    "panel": "#6C8D93",
+    "header": "#354548",
+    "headerText": "#85A0A5",
+    "label": "#DCE6E7",
+    "knobBody": "#242F31",
+    "knobGradient": "#242F31",
+    "knobDial": "#FF9E3E",
+    "button": "#293638",
+    "led": "#FF9E3E",
+    "radio": "#F23741",
+    "displayText": "#FF9E3E",
+    "displayTop": "#354548",
+    "displayBottom": "#242F31"
+   }
+  }
+ ],
+ "defaultTheme": "Synth2",
+ "params": [
+  {
+   "id": 0,
+   "min": 0,
+   "max": 3,
+   "def": 2,
+   "init": 1,
+   "sec": "OSC1",
+   "kind": "enum",
+   "cc": 17,
+   "label": "SHAPE",
+   "name": "osc1 shape",
+   "choices": [
+    "SINE",
+    "SAW",
+    "PULSE",
+    "TRI"
+   ]
+  },
+  {
+   "id": 1,
+   "min": 1,
+   "max": 4,
+   "def": 1,
+   "init": 2,
+   "sec": "OSC2",
+   "kind": "enum",
+   "cc": 24,
+   "label": "SHAPE",
+   "name": "osc2 shape",
+   "choices": [
+    "SAW",
+    "PULSE",
+    "TRI",
+    "NOISE"
+   ]
+  },
+  {
+   "id": 2,
+   "min": 0,
+   "max": 127,
+   "def": 51,
+   "init": 64,
+   "sec": "OSC2",
+   "kind": "table",
+   "cc": 25,
+   "label": "PITCH",
+   "name": "osc2 pitch"
+  },
+  {
+   "id": 3,
+   "min": 0,
+   "max": 127,
+   "def": 81,
+   "init": 66,
+   "sec": "OSC2",
+   "kind": "table",
+   "cc": 26,
+   "label": "FINE",
+   "name": "osc2 fine tune"
+  },
+  {
+   "id": 4,
+   "min": 0,
+   "max": 1,
+   "def": 1,
+   "init": 1,
+   "sec": "OSC2",
+   "kind": "switch",
+   "cc": 27,
+   "label": "TRACK",
+   "name": "osc2 kbd track"
+  },
+  {
+   "id": 5,
+   "min": 0,
+   "max": 127,
+   "def": 69,
+   "init": 0,
+   "sec": "OSCC",
+   "kind": "num",
+   "cc": 28,
+   "label": "MIX",
+   "name": "osc mix"
+  },
+  {
+   "id": 6,
+   "min": 0,
+   "max": 1,
+   "def": 0,
+   "init": 0,
+   "sec": "OSCC",
+   "kind": "switch",
+   "cc": 30,
+   "label": "SYNC",
+   "name": "osc2 sync"
+  },
+  {
+   "id": 7,
+   "min": 0,
+   "max": 1,
+   "def": 0,
+   "init": 0,
+   "sec": "OSCC",
+   "kind": "switch",
+   "cc": 31,
+   "label": "RING",
+   "name": "osc2 ring modulation"
+  },
+  {
+   "id": 8,
+   "min": 0,
+   "max": 127,
+   "def": 64,
+   "init": 112,
+   "sec": "OSCC",
+   "kind": "num",
+   "cc": 29,
+   "label": "P/W",
+   "name": "osc pulse width"
+  },
+  {
+   "id": 9,
+   "min": -24,
+   "max": 24,
+   "def": 0,
+   "init": 0,
+   "sec": "OSCC",
+   "kind": "signed",
+   "cc": 33,
+   "label": "KEYSHFT",
+   "name": "osc key shift"
+  },
+  {
+   "id": 10,
+   "min": 0,
+   "max": 1,
+   "def": 0,
+   "init": 0,
+   "sec": "MENV",
+   "kind": "switch",
+   "cc": 35,
+   "label": "M.ENV",
+   "name": "osc mod env on/off"
+  },
+  {
+   "id": 11,
+   "min": 0,
+   "max": 127,
+   "def": 64,
+   "init": 64,
+   "sec": "MENV",
+   "kind": "signed",
+   "cc": 40,
+   "label": "AMOUNT",
+   "name": "osc mod env amount"
+  },
+  {
+   "id": 12,
+   "min": 0,
+   "max": 127,
+   "def": 0,
+   "init": 0,
+   "sec": "MENV",
+   "kind": "num",
+   "cc": 37,
+   "label": "ATTACK",
+   "name": "osc mod env attack"
+  },
+  {
+   "id": 13,
+   "min": 0,
+   "max": 127,
+   "def": 0,
+   "init": 0,
+   "sec": "MENV",
+   "kind": "num",
+   "cc": 39,
+   "label": "DECAY",
+   "name": "osc mod env decay"
+  },
+  {
+   "id": 14,
+   "min": 0,
+   "max": 5,
+   "def": 1,
+   "init": 0,
+   "sec": "FILT",
+   "kind": "enum",
+   "cc": 49,
+   "label": "TYPE",
+   "name": "filter type",
+   "choices": [
+    "LP12",
+    "LP24",
+    "HP12",
+    "BP12",
+    "LPDL",
+    "SH101"
+   ]
+  },
+  {
+   "id": 15,
+   "min": 0,
+   "max": 127,
+   "def": 0,
+   "init": 0,
+   "sec": "FENV",
+   "kind": "num",
+   "cc": 41,
+   "label": "ATTACK",
+   "name": "filter attack"
+  },
+  {
+   "id": 16,
+   "min": 0,
+   "max": 127,
+   "def": 40,
+   "init": 48,
+   "sec": "FENV",
+   "kind": "num",
+   "cc": 42,
+   "label": "DECAY",
+   "name": "filter decay"
+  },
+  {
+   "id": 17,
+   "min": 0,
+   "max": 127,
+   "def": 21,
+   "init": 21,
+   "sec": "FENV",
+   "kind": "num",
+   "cc": 43,
+   "label": "SUSTAIN",
+   "name": "filter sustain"
+  },
+  {
+   "id": 18,
+   "min": 0,
+   "max": 127,
+   "def": 69,
+   "init": 49,
+   "sec": "FENV",
+   "kind": "num",
+   "cc": 44,
+   "label": "RELEASE",
+   "name": "filter release"
+  },
+  {
+   "id": 19,
+   "min": 0,
+   "max": 127,
+   "def": 32,
+   "init": 127,
+   "sec": "FILT",
+   "kind": "num",
+   "cc": 50,
+   "label": "FREQ",
+   "name": "filter freq"
+  },
+  {
+   "id": 20,
+   "min": 0,
+   "max": 127,
+   "def": 22,
+   "init": 0,
+   "sec": "FILT",
+   "kind": "num",
+   "cc": 51,
+   "label": "RES",
+   "name": "filter resonance"
+  },
+  {
+   "id": 21,
+   "min": 0,
+   "max": 127,
+   "def": 83,
+   "init": 64,
+   "sec": "FILT",
+   "kind": "signed",
+   "cc": 52,
+   "label": "AMOUNT",
+   "name": "filter amount"
+  },
+  {
+   "id": 22,
+   "min": 0,
+   "max": 127,
+   "def": 64,
+   "init": 64,
+   "sec": "FILT",
+   "kind": "num",
+   "cc": 53,
+   "label": "KBDTRK",
+   "name": "filter kbd track"
+  },
+  {
+   "id": 23,
+   "min": 0,
+   "max": 127,
+   "def": 0,
+   "init": 0,
+   "sec": "FILT",
+   "kind": "num",
+   "cc": 54,
+   "label": "SAT",
+   "name": "filter saturation"
+  },
+  {
+   "id": 24,
+   "min": 0,
+   "max": 1,
+   "def": 0,
+   "init": 0,
+   "sec": "FILT",
+   "kind": "switch",
+   "cc": 55,
+   "label": "VEL SW",
+   "name": "filter velocity switch"
+  },
+  {
+   "id": 25,
+   "min": 0,
+   "max": 127,
+   "def": 0,
+   "init": 0,
+   "sec": "AENV",
+   "kind": "num",
+   "cc": 45,
+   "label": "ATTACK",
+   "name": "amp attack"
+  },
+  {
+   "id": 26,
+   "min": 0,
+   "max": 127,
+   "def": 64,
+   "init": 49,
+   "sec": "AENV",
+   "kind": "num",
+   "cc": 46,
+   "label": "DECAY",
+   "name": "amp decay"
+  },
+  {
+   "id": 27,
+   "min": 0,
+   "max": 127,
+   "def": 107,
+   "init": 127,
+   "sec": "AENV",
+   "kind": "num",
+   "cc": 47,
+   "label": "SUSTAIN",
+   "name": "amp sustain"
+  },
+  {
+   "id": 28,
+   "min": 0,
+   "max": 127,
+   "def": 78,
+   "init": 49,
+   "sec": "AENV",
+   "kind": "num",
+   "cc": 48,
+   "label": "RELEASE",
+   "name": "amp release"
+  },
+  {
+   "id": 29,
+   "min": 0,
+   "max": 127,
+   "def": 68,
+   "init": 64,
+   "sec": "AMP",
+   "kind": "num",
+   "cc": 56,
+   "label": "GAIN",
+   "name": "amp gain"
+  },
+  {
+   "id": 30,
+   "min": 0,
+   "max": 127,
+   "def": 0,
+   "init": 0,
+   "sec": "AMP",
+   "kind": "num",
+   "cc": 57,
+   "label": "VEL",
+   "name": "amp velocity sens"
+  },
+  {
+   "id": 31,
+   "min": 1,
+   "max": 4,
+   "def": 1,
+   "init": 1,
+   "sec": "ARP",
+   "kind": "enum",
+   "cc": 106,
+   "label": "TYPE",
+   "name": "arpeggiator type",
+   "choices": [
+    "UP&DOWN",
+    "UP",
+    "DOWN",
+    "RANDOM"
+   ]
+  },
+  {
+   "id": 32,
+   "min": 0,
+   "max": 3,
+   "def": 0,
+   "init": 1,
+   "sec": "ARP",
+   "kind": "enum",
+   "cc": 107,
+   "label": "RANGE",
+   "name": "arpeggiator oct range",
+   "choices": [
+    "1OCT",
+    "2OCT",
+    "3OCT",
+    "4OCT"
+   ]
+  },
+  {
+   "id": 33,
+   "min": 0,
+   "max": 18,
+   "def": 11,
+   "init": 14,
+   "sec": "ARP",
+   "kind": "table",
+   "cc": 108,
+   "label": "BEAT",
+   "name": "arpeggiator beat"
+  },
+  {
+   "id": 34,
+   "min": 0,
+   "max": 127,
+   "def": 64,
+   "init": 29,
+   "sec": "ARP",
+   "kind": "num",
+   "cc": 109,
+   "label": "GATE",
+   "name": "arpeggiator gate"
+  },
+  {
+   "id": 35,
+   "min": 0,
+   "max": 19,
+   "def": 8,
+   "init": 10,
+   "sec": "DELAY",
+   "kind": "table",
+   "cc": 77,
+   "label": "TIME",
+   "name": "delay time"
+  },
+  {
+   "id": 36,
+   "min": 0,
+   "max": 127,
+   "def": 51,
+   "init": 51,
+   "sec": "DELAY",
+   "kind": "num",
+   "cc": 78,
+   "label": "FEEDBK",
+   "name": "delay feedback"
+  },
+  {
+   "id": 37,
+   "min": 0,
+   "max": 127,
+   "def": 20,
+   "init": 45,
+   "sec": "DELAY",
+   "kind": "num",
+   "cc": 79,
+   "label": "DRY/WET",
+   "name": "delay dry/wet"
+  },
+  {
+   "id": 38,
+   "min": 0,
+   "max": 2,
+   "def": 0,
+   "init": 0,
+   "sec": "VOICE",
+   "kind": "enum",
+   "cc": 88,
+   "label": "MODE",
+   "name": "play mode type",
+   "choices": [
+    "POLY",
+    "MONO",
+    "LEGATO"
+   ]
+  },
+  {
+   "id": 39,
+   "min": 0,
+   "max": 127,
+   "def": 0,
+   "init": 0,
+   "sec": "VOICE",
+   "kind": "num",
+   "cc": 89,
+   "label": "PORTA",
+   "name": "portament time"
+  },
+  {
+   "id": 40,
+   "min": 0,
+   "max": 24,
+   "def": 12,
+   "init": 12,
+   "sec": "CTRL",
+   "kind": "num",
+   "cc": 104,
+   "label": "BEND",
+   "name": "pitch bend range"
+  },
+  {
+   "id": 41,
+   "min": 1,
+   "max": 7,
+   "def": 3,
+   "init": 5,
+   "sec": "LFO1",
+   "kind": "enum",
+   "cc": 5,
+   "label": "DEST",
+   "name": "lfo1 destination",
+   "choices": [
+    "OSC2",
+    "OSC1+2",
+    "FILTER",
+    "AMP",
+    "P/W",
+    "FM",
+    "PAN"
+   ]
+  },
+  {
+   "id": 42,
+   "min": 0,
+   "max": 6,
+   "def": 5,
+   "init": 5,
+   "sec": "LFO1",
+   "kind": "enum",
+   "cc": 2,
+   "label": "WAVE",
+   "name": "lfo1 type",
+   "choices": [
+    "SAW",
+    "TRI",
+    "SQUARE",
+    "S&H",
+    "SMOOTH",
+    "SINE",
+    "RAMP"
+   ]
+  },
+  {
+   "id": 43,
+   "min": 0,
+   "max": 127,
+   "def": 48,
+   "init": 37,
+   "sec": "LFO1",
+   "kind": "table",
+   "cc": 3,
+   "label": "SPEED",
+   "name": "lfo1 speed"
+  },
+  {
+   "id": 44,
+   "min": 0,
+   "max": 127,
+   "def": 19,
+   "init": 0,
+   "sec": "LFO1",
+   "kind": "num",
+   "cc": 4,
+   "label": "DEPTH",
+   "name": "lfo1 depth"
+  },
+  {
+   "id": 45,
+   "min": 0,
+   "max": 127,
+   "def": 0,
+   "init": 0,
+   "sec": "OSC1",
+   "kind": "num",
+   "cc": 19,
+   "label": "FM",
+   "name": "osc1 FM"
+  },
+  {
+   "id": 46,
+   "min": 1,
+   "max": 7,
+   "def": 5,
+   "init": 3,
+   "sec": "LFO2",
+   "kind": "enum",
+   "cc": 13,
+   "label": "DEST",
+   "name": "lfo2 destination",
+   "choices": [
+    "OSC2",
+    "OSC1+2",
+    "FILTER",
+    "AMP",
+    "P/W",
+    "FM",
+    "PAN"
+   ]
+  },
+  {
+   "id": 47,
+   "min": 0,
+   "max": 6,
+   "def": 1,
+   "init": 4,
+   "sec": "LFO2",
+   "kind": "enum",
+   "cc": 10,
+   "label": "WAVE",
+   "name": "lfo2 type",
+   "choices": [
+    "SAW",
+    "TRI",
+    "SQUARE",
+    "S&H",
+    "SMOOTH",
+    "SINE",
+    "RAMP"
+   ]
+  },
+  {
+   "id": 48,
+   "min": 0,
+   "max": 127,
+   "def": 64,
+   "init": 10,
+   "sec": "LFO2",
+   "kind": "table",
+   "cc": 11,
+   "label": "SPEED",
+   "name": "lfo2 speed"
+  },
+  {
+   "id": 49,
+   "min": 0,
+   "max": 127,
+   "def": 64,
+   "init": 0,
+   "sec": "LFO2",
+   "kind": "num",
+   "cc": 12,
+   "label": "DEPTH",
+   "name": "lfo2 depth"
+  },
+  {
+   "id": 50,
+   "min": 0,
+   "max": 127,
+   "def": 74,
+   "init": 64,
+   "sec": "CTRL",
+   "kind": "signed",
+   "cc": 103,
+   "label": "SENS 1",
+   "name": "midi ctrl sens1"
+  },
+  {
+   "id": 51,
+   "min": 0,
+   "max": 127,
+   "def": 74,
+   "init": 64,
+   "sec": "CTRL",
+   "kind": "signed",
+   "cc": 105,
+   "label": "SENS 2",
+   "name": "midi ctrl sens2"
+  },
+  {
+   "id": 52,
+   "min": 0,
+   "max": 127,
+   "def": 64,
+   "init": 64,
+   "sec": "CHORUS",
+   "kind": "num",
+   "cc": 83,
+   "label": "TIME",
+   "name": "chorus delay time"
+  },
+  {
+   "id": 53,
+   "min": 0,
+   "max": 127,
+   "def": 64,
+   "init": 72,
+   "sec": "CHORUS",
+   "kind": "num",
+   "cc": 84,
+   "label": "DEPTH",
+   "name": "chorus depth"
+  },
+  {
+   "id": 54,
+   "min": 0,
+   "max": 127,
+   "def": 50,
+   "init": 50,
+   "sec": "CHORUS",
+   "kind": "num",
+   "cc": 85,
+   "label": "RATE",
+   "name": "chorus rate"
+  },
+  {
+   "id": 55,
+   "min": 0,
+   "max": 127,
+   "def": 64,
+   "init": 64,
+   "sec": "CHORUS",
+   "kind": "signed",
+   "cc": 86,
+   "label": "FEEDBK",
+   "name": "chorus feedback"
+  },
+  {
+   "id": 56,
+   "min": 0,
+   "max": 127,
+   "def": 40,
+   "init": 105,
+   "sec": "CHORUS",
+   "kind": "num",
+   "cc": 87,
+   "label": "LEVEL",
+   "name": "chorus level"
+  },
+  {
+   "id": 57,
+   "min": 0,
+   "max": 1,
+   "def": 1,
+   "init": 1,
+   "sec": "LFO1",
+   "kind": "switch",
+   "cc": 7,
+   "label": "LFO 1",
+   "name": "lfo1 on/off"
+  },
+  {
+   "id": 58,
+   "min": 0,
+   "max": 1,
+   "def": 1,
+   "init": 1,
+   "sec": "LFO2",
+   "kind": "switch",
+   "cc": 14,
+   "label": "LFO 2",
+   "name": "lfo2 on/off"
+  },
+  {
+   "id": 59,
+   "min": 0,
+   "max": 1,
+   "def": 0,
+   "init": 0,
+   "sec": "ARP",
+   "kind": "switch",
+   "cc": 110,
+   "label": "ARP",
+   "name": "arpeggiator on/off"
+  },
+  {
+   "id": 60,
+   "min": 0,
+   "max": 127,
+   "def": 64,
+   "init": 64,
+   "sec": "EQ",
+   "kind": "signed",
+   "cc": 72,
+   "label": "TONE",
+   "name": "equalizer tone"
+  },
+  {
+   "id": 61,
+   "min": 0,
+   "max": 127,
+   "def": 64,
+   "init": 64,
+   "sec": "EQ",
+   "kind": "num",
+   "cc": 73,
+   "label": "FREQ",
+   "name": "equalizer freq"
+  },
+  {
+   "id": 62,
+   "min": 0,
+   "max": 127,
+   "def": 64,
+   "init": 64,
+   "sec": "EQ",
+   "kind": "signed",
+   "cc": 74,
+   "label": "LEVEL",
+   "name": "equalizer level"
+  },
+  {
+   "id": 63,
+   "min": 0,
+   "max": 127,
+   "def": 64,
+   "init": 64,
+   "sec": "EQ",
+   "kind": "num",
+   "cc": 75,
+   "label": "Q",
+   "name": "equalizer Q"
+  },
+  {
+   "id": 64,
+   "min": 1,
+   "max": 4,
+   "def": 2,
+   "init": 2,
+   "sec": "CHORUS",
+   "kind": "enum",
+   "cc": 82,
+   "label": "TYPE",
+   "name": "chorus type",
+   "choices": [
+    "1PH",
+    "2PH",
+    "3PH",
+    "4PH"
+   ]
+  },
+  {
+   "id": 65,
+   "min": 0,
+   "max": 1,
+   "def": 0,
+   "init": 0,
+   "sec": "DELAY",
+   "kind": "switch",
+   "cc": 60,
+   "label": "DELAY",
+   "name": "delay on/off"
+  },
+  {
+   "id": 66,
+   "min": 0,
+   "max": 1,
+   "def": 0,
+   "init": 0,
+   "sec": "CHORUS",
+   "kind": "switch",
+   "cc": 61,
+   "label": "CHORUS",
+   "name": "chorus on/off"
+  },
+  {
+   "id": 67,
+   "min": 0,
+   "max": 1,
+   "def": 0,
+   "init": 0,
+   "sec": "LFO1",
+   "kind": "switch",
+   "cc": 8,
+   "label": "TEMPO",
+   "name": "lfo1 tempo sync"
+  },
+  {
+   "id": 68,
+   "min": 0,
+   "max": 1,
+   "def": 0,
+   "init": 0,
+   "sec": "LFO1",
+   "kind": "switch",
+   "cc": 9,
+   "label": "KEYSYNC",
+   "name": "lfo1 key sync"
+  },
+  {
+   "id": 69,
+   "min": 0,
+   "max": 1,
+   "def": 0,
+   "init": 0,
+   "sec": "LFO2",
+   "kind": "switch",
+   "cc": 15,
+   "label": "TEMPO",
+   "name": "lfo2 tempo sync"
+  },
+  {
+   "id": 70,
+   "min": 0,
+   "max": 1,
+   "def": 0,
+   "init": 0,
+   "sec": "LFO2",
+   "kind": "switch",
+   "cc": 16,
+   "label": "KEYSYNC",
+   "name": "lfo2 key sync"
+  },
+  {
+   "id": 71,
+   "min": 0,
+   "max": 2,
+   "def": 0,
+   "init": 0,
+   "sec": "MENV",
+   "kind": "enum",
+   "cc": 36,
+   "label": "M.DEST",
+   "name": "osc mod dest",
+   "choices": [
+    "OSC2",
+    "FM",
+    "P/W"
+   ]
+  },
+  {
+   "id": 72,
+   "min": 0,
+   "max": 127,
+   "def": 64,
+   "init": 64,
+   "sec": "OSCC",
+   "kind": "table",
+   "cc": 34,
+   "label": "TUNE",
+   "name": "osc1,2 fine tune"
+  },
+  {
+   "id": 73,
+   "min": 0,
+   "max": 1,
+   "def": 0,
+   "init": 0,
+   "sec": "UNISON",
+   "kind": "switch",
+   "cc": 91,
+   "label": "UNISON",
+   "name": "unison mode"
+  },
+  {
+   "id": 74,
+   "min": 0,
+   "max": 1,
+   "def": 0,
+   "init": 0,
+   "sec": "VOICE",
+   "kind": "switch",
+   "cc": 90,
+   "label": "AUTO",
+   "name": "portament auto mode"
+  },
+  {
+   "id": 75,
+   "min": 0,
+   "max": 127,
+   "def": 22,
+   "init": 26,
+   "sec": "UNISON",
+   "kind": "num",
+   "cc": 93,
+   "label": "DETUNE",
+   "name": "unison detune"
+  },
+  {
+   "id": 76,
+   "min": 0,
+   "max": 127,
+   "def": 0,
+   "init": 0,
+   "sec": "OSC1",
+   "kind": "num",
+   "cc": 18,
+   "label": "DETUNE",
+   "name": "osc1 detune"
+  },
+  {
+   "id": 77,
+   "min": 0,
+   "max": 1,
+   "def": 0,
+   "init": 0,
+   "sec": "FX",
+   "kind": "switch",
+   "cc": 59,
+   "label": "EFFECT",
+   "name": "effect on/off"
+  },
+  {
+   "id": 78,
+   "min": 0,
+   "max": 9,
+   "def": 0,
+   "init": 0,
+   "sec": "FX",
+   "kind": "enum",
+   "cc": 62,
+   "label": "TYPE",
+   "name": "effect type",
+   "choices": [
+    "AD1",
+    "AD2",
+    "DD",
+    "DECI",
+    "RM",
+    "COMP",
+    "PH1",
+    "PH2",
+    "PH3",
+    "PH4"
+   ]
+  },
+  {
+   "id": 79,
+   "min": 0,
+   "max": 127,
+   "def": 64,
+   "init": 64,
+   "sec": "FX",
+   "kind": "num",
+   "cc": 63,
+   "label": "CTRL 1",
+   "name": "effect control1"
+  },
+  {
+   "id": 80,
+   "min": 0,
+   "max": 127,
+   "def": 64,
+   "init": 64,
+   "sec": "FX",
+   "kind": "num",
+   "cc": 70,
+   "label": "CTRL 2",
+   "name": "effect control2"
+  },
+  {
+   "id": 81,
+   "min": 0,
+   "max": 127,
+   "def": 64,
+   "init": 64,
+   "sec": "FX",
+   "kind": "num",
+   "cc": 71,
+   "label": "LEVEL",
+   "name": "effect level/mix"
+  },
+  {
+   "id": 82,
+   "min": 0,
+   "max": 2,
+   "def": 0,
+   "init": 0,
+   "sec": "DELAY",
+   "kind": "enum",
+   "cc": 76,
+   "label": "TYPE",
+   "name": "delay type",
+   "choices": [
+    "ST",
+    "X",
+    "PP"
+   ]
+  },
+  {
+   "id": 83,
+   "min": 0,
+   "max": 127,
+   "def": 66,
+   "init": 64,
+   "sec": "DELAY",
+   "kind": "signed",
+   "cc": 80,
+   "label": "SPREAD",
+   "name": "delay time spread"
+  },
+  {
+   "id": 84,
+   "min": 0,
+   "max": 127,
+   "def": 64,
+   "init": 64,
+   "sec": "UNISON",
+   "kind": "signed",
+   "cc": 94,
+   "label": "SPREAD",
+   "name": "unison pan spread"
+  },
+  {
+   "id": 85,
+   "min": 0,
+   "max": 48,
+   "def": 24,
+   "init": 24,
+   "sec": "UNISON",
+   "kind": "signed",
+   "cc": 95,
+   "label": "PITCH",
+   "name": "unison pitch"
+  },
+  {
+   "id": 86,
+   "min": -1,
+   "max": 65535,
+   "def": 45057,
+   "init": 45057,
+   "sec": "CTRL",
+   "kind": "src",
+   "cc": 255,
+   "label": "SRC 1",
+   "name": "midi ctrl src1"
+  },
+  {
+   "id": 87,
+   "min": -1,
+   "max": 65535,
+   "def": 44,
+   "init": 44,
+   "sec": "CTRL",
+   "kind": "dst",
+   "cc": 255,
+   "label": "ASSIGN1",
+   "name": "midi ctrl assign1"
+  },
+  {
+   "id": 88,
+   "min": -1,
+   "max": 65535,
+   "def": 45057,
+   "init": 45057,
+   "sec": "CTRL",
+   "kind": "src",
+   "cc": 255,
+   "label": "SRC 2",
+   "name": "midi ctrl src2"
+  },
+  {
+   "id": 89,
+   "min": -1,
+   "max": 65535,
+   "def": 43,
+   "init": 49,
+   "sec": "CTRL",
+   "kind": "dst",
+   "cc": 255,
+   "label": "ASSIGN2",
+   "name": "midi ctrl assign2"
+  },
+  {
+   "id": 90,
+   "min": 0,
+   "max": 127,
+   "def": 64,
+   "init": 64,
+   "sec": "AMP",
+   "kind": "signed",
+   "cc": 58,
+   "label": "PAN",
+   "name": "pan"
+  },
+  {
+   "id": 91,
+   "min": 0,
+   "max": 127,
+   "def": 0,
+   "init": 0,
+   "sec": "OSC1",
+   "kind": "num",
+   "cc": 20,
+   "label": "PHASE",
+   "name": "osc phase shift"
+  },
+  {
+   "id": 92,
+   "min": 0,
+   "max": 127,
+   "def": 0,
+   "init": 0,
+   "sec": "UNISON",
+   "kind": "num",
+   "cc": 102,
+   "label": "PHASE",
+   "name": "unison phase shift"
+  },
+  {
+   "id": 93,
+   "min": 2,
+   "max": 8,
+   "def": 2,
+   "init": 2,
+   "sec": "UNISON",
+   "kind": "num",
+   "cc": 92,
+   "label": "VOICES",
+   "name": "unison voice num"
+  },
+  {
+   "id": 94,
+   "min": 1,
+   "max": 32,
+   "def": 16,
+   "init": 16,
+   "sec": "VOICE",
+   "kind": "num",
+   "cc": 255,
+   "label": "POLY",
+   "name": "polyphony"
+  },
+  {
+   "id": 95,
+   "min": 0,
+   "max": 127,
+   "def": 0,
+   "init": 0,
+   "sec": "SUB",
+   "kind": "num",
+   "cc": 21,
+   "label": "GAIN",
+   "name": "osc1 sub gain"
+  },
+  {
+   "id": 96,
+   "min": 0,
+   "max": 3,
+   "def": 1,
+   "init": 3,
+   "sec": "SUB",
+   "kind": "enum",
+   "cc": 22,
+   "label": "SHAPE",
+   "name": "osc1 sub shape",
+   "choices": [
+    "SINE",
+    "TRI",
+    "SAW",
+    "SQUARE"
+   ]
+  },
+  {
+   "id": 97,
+   "min": 0,
+   "max": 1,
+   "def": 1,
+   "init": 1,
+   "sec": "SUB",
+   "kind": "enum",
+   "cc": 23,
+   "label": "OCTAVE",
+   "name": "osc1 sub octave",
+   "choices": [
+    "0",
+    "-1"
+   ]
+  },
+  {
+   "id": 98,
+   "min": 0,
+   "max": 127,
+   "def": 64,
+   "init": 64,
+   "sec": "DELAY",
+   "kind": "signed",
+   "cc": 81,
+   "label": "TONE",
+   "name": "delay tone"
+  },
+  {
+   "id": 99,
+   "min": 0,
+   "max": 127,
+   "def": 0,
+   "init": 0,
+   "sec": "LFO1",
+   "kind": "num",
+   "cc": 255,
+   "label": "FADE",
+   "name": "lfo1_fade"
+  },
+  {
+   "id": 100,
+   "min": 0,
+   "max": 127,
+   "def": 0,
+   "init": 0,
+   "sec": "LFO2",
+   "kind": "num",
+   "cc": 255,
+   "label": "FADE",
+   "name": "lfo2_fade"
+  }
+ ],
+ "extended": [
+  99,
+  100
+ ]
+}

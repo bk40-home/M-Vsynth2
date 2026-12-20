@@ -202,6 +202,16 @@ EMSCRIPTEN_KEEPALIVE void wsim_sysex_in(const uint8_t *p, int n)
     (void)p; (void)n;                           /* (a build without the program transfer: nothing takes it) */
 #endif
 }
+/* a parameter's value as the panel shows it (vs_param_text, Synth2's ParamFormat): the web editor's readout */
+uint32_t vs_param_text(uint32_t id, int32_t v, int tempo_sync, int32_t fx_type, char *out, uint32_t cap);
+EMSCRIPTEN_KEEPALIVE const char *wsim_param_text(int id, int v, int tempo_sync, int fx_type)
+{
+    static char txt[24];
+    txt[0] = 0;
+    if (id >= 0 && id < 128) vs_param_text((uint32_t)id, v, tempo_sync, fx_type, txt, sizeof txt);
+    return txt;
+}
+
 EMSCRIPTEN_KEEPALIVE void wsim_midi(int st, int d1, int d2)
 {
     mq[mq_w % 64u][0] = (uint8_t)st; mq[mq_w % 64u][1] = (uint8_t)d1;

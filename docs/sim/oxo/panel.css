@@ -1,0 +1,144 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
+/* The Synth2 panel's look (panel.js). Sizes are Synth2's design points (Shared/SynthControls.swift), at 770 x 560;
+   colours come from the theme as CSS variables (panel.js setTheme). Oxo Synth2: MIT, (c) 2026 Francois Chabloz. */
+.oxo-frame { position: relative; overflow: hidden; margin: 0 auto; }
+.oxo {
+  position: absolute; left: 0; top: 0; transform-origin: 0 0; background: var(--panel); color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, Roboto, Helvetica, Arial, sans-serif;
+  font-size: 9.5px; font-weight: 500; line-height: 1; user-select: none; -webkit-user-select: none;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+}
+.oxo * { box-sizing: border-box; }
+.oxo-knob, .oxo-btn, .oxo-disp, .oxo-radio, .oxo-labels, .oxo-waveradio, .oxo-wavedisp, .oxo-badge, .oxo-menu,
+.oxo-label { position: absolute; transform: translate(-50%, -50%); }
+
+/* title band */
+.oxo-title { position: absolute; left: 0; top: 4px; width: 770px; height: 26px; padding: 0 8px; display: flex;
+  align-items: center; gap: 8px; }
+.oxo-title b { font-size: 20px; font-weight: 700; }
+.oxo-title i { font-size: 12px; font-weight: 700; color: var(--dim-ink); padding-top: 4px; }
+.oxo-title .sp { flex: 1; }
+.oxo-title .ver { font-size: 12px; font-weight: 700; color: #fff; background: #AD0F0D; border: 1px solid #000;
+  height: 20px; padding: 0 10px; display: flex; align-items: center; }
+
+/* sections */
+.oxo-sec { position: absolute; background: var(--panel); box-shadow: inset 0 0 0 1px var(--edge); }
+.oxo-sec h3 { margin: 0; height: 16px; padding-left: 5px; font-size: 12px; font-weight: 600; line-height: 16px;
+  background: var(--header); color: var(--header-text); }
+.oxo-div { position: absolute; background: var(--divider); pointer-events: none; }
+.oxo-label { white-space: nowrap; }
+
+/* knob (KnobFace) */
+.oxo-knob { cursor: ns-resize; }
+.oxo-knob svg { display: block; overflow: visible; }
+.oxo-knob .tick { fill: var(--ticks); }
+.oxo-knob .body { filter: drop-shadow(1px 1px 1px rgba(0, 0, 0, .3)); }
+.oxo-knob .rim { fill: none; stroke: var(--knob-rim); stroke-width: 1.6; }
+.oxo-knob .dial { fill: var(--knob-dial); }
+.oxo .g0 { stop-color: var(--knob-grad); }
+.oxo .g1 { stop-color: var(--knob-body); }
+.oxo-klabel { position: absolute; left: 50%; top: calc(50% + var(--size) / 2 + 1px); transform: translateX(-50%);
+  height: 12px; line-height: 12px; white-space: nowrap; }
+
+/* buttons (ButtonFace, ToggleButton, CycleButton) */
+.oxo-btn { height: 17px; display: flex; align-items: center; justify-content: center; gap: 3px; cursor: pointer;
+  border-radius: 3px; border: 1px solid rgba(0, 0, 0, .6); color: #EDEDED; font-size: 10px; font-weight: 600;
+  white-space: nowrap; background: linear-gradient(var(--button-top), var(--button));
+  box-shadow: 1px 1px .5px rgba(0, 0, 0, .3); }
+.oxo-btn .led { width: 5px; height: 5px; border-radius: 1px; background: var(--led-off); flex: none; }
+.oxo-btn .led.on { background: var(--led-on); box-shadow: 0 0 2px var(--led-on); }
+
+/* value display (ValueDisplay) and menu display (MenuDisplay) */
+.oxo-disp, .oxo-menu { height: 17px; border-radius: 2px; border: 1px solid rgba(0, 0, 0, .7); overflow: hidden;
+  background: linear-gradient(var(--lcd-top), var(--lcd-bottom)); color: var(--disp-text); font: 700 11px var(--mono);
+  display: flex; align-items: center; justify-content: center; text-shadow: 0 0 2px var(--disp-glow); cursor: ns-resize; }
+.oxo-disp span { white-space: nowrap; display: inline-block; }
+.oxo-menu { height: 16px; justify-content: flex-start; padding: 0 4px; font-size: 10px; cursor: pointer; }
+.oxo-menu span { white-space: nowrap; overflow: hidden; }
+.oxo-menu select { position: absolute; inset: 0; opacity: 0; cursor: pointer; font: 12px var(--mono); }
+
+/* LED radio (LedRadio) and the plain label column */
+.oxo-radio { display: flex; flex-direction: column; align-items: flex-start; }
+.oxo-radio.t { align-items: flex-end; }
+.oxo-radio.h { flex-direction: row; gap: 8px; }
+.oxo-radio .row { display: flex; align-items: center; gap: 3px; cursor: pointer; white-space: nowrap; }
+.oxo-radio .led { width: 7px; height: 7px; border-radius: 50%; background: var(--radio-off);
+  box-shadow: inset 0 0 0 .5px rgba(0, 0, 0, .5); flex: none; }
+.oxo-radio .led.on { background: var(--radio-on); box-shadow: 0 0 2.5px var(--radio-on), inset 0 0 0 .5px rgba(0, 0, 0, .5); }
+.oxo-labels div { line-height: 13px; text-align: center; white-space: nowrap; }
+
+/* wave cells (WaveCell, WaveRadio, WaveDisplay) */
+.oxo-waveradio { display: grid; grid-template-columns: repeat(2, 22px); gap: 2px; }
+.oxo-wave { display: block; cursor: pointer; overflow: visible; }
+.oxo-wave .face { fill: var(--button); stroke: rgba(0, 0, 0, .6); stroke-width: 1; }
+.oxo-wave .icon { fill: none; stroke: #D9D9D9; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+.oxo-wave.on .face { fill: var(--disp-text); filter: drop-shadow(0 0 2px var(--disp-glow)); }
+.oxo-wave.on .icon { stroke: #000; }
+
+/* badge (Badge) */
+.oxo-badge { width: 16px; height: 18px; border-radius: 2px; background: #000; border: 1px solid #808080; color: #fff;
+  font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+.oxo-badge.sw { cursor: pointer; color: #FFD959; }
+.oxo-badge.sw.off { background: #383838; color: #737373; }
+
+/* bottom bar (BottomBar) */
+.oxo-bottom { position: absolute; }
+.oxo-lcd { position: absolute; left: 44px; top: 0; width: 432px; height: 70px; border-radius: 4px;
+  border: 1.5px solid #000; background: linear-gradient(var(--lcd-top), var(--lcd-bottom)); color: #E0FFFF;
+  font-family: var(--mono); }
+.oxo-lcd .l1 { position: absolute; left: 10px; top: 6px; width: 328px; height: 26px; line-height: 26px;
+  font-size: 17px; font-weight: 600; white-space: nowrap; overflow: hidden; }
+.oxo-lcd .l2 { position: absolute; left: 10px; top: 40px; width: 410px; height: 20px; line-height: 20px;
+  font-size: 13px; font-weight: 500; opacity: .85; white-space: nowrap; overflow: hidden; }
+.oxo-lcd .nav { position: absolute; left: 348px; top: 9px; display: flex; gap: 4px; }
+.oxo-pbtn { width: 36px; height: 20px; display: flex; align-items: center; justify-content: center; cursor: pointer;
+  border-radius: 3px; border: 1px solid rgba(0, 0, 0, .6); color: #EDEDED; font: 600 11px -apple-system, "Segoe UI", system-ui, sans-serif;
+  background: linear-gradient(var(--button-top), var(--button)); box-shadow: 1px 1px .5px rgba(0, 0, 0, .3); }
+.oxo-pbtn.write, .oxo-pbtn.menu { position: absolute; left: 486px; width: 50px; height: 26px; }
+.oxo-pbtn.write { top: 4px; }
+.oxo-pbtn.menu { top: 38px; }
+.oxo-pbtn.red { background: linear-gradient(rgba(173, 15, 13, .85), #AD0F0D); }
+.oxo-voices { position: absolute; right: 0; top: 21px; display: grid; grid-template-columns: repeat(16, 12px);
+  gap: 2px; }
+.oxo-voices i { height: 12px; background: #111; border: 1px solid rgba(255, 255, 255, .12); }
+.oxo-voices i.on { background: var(--led-on); }
+.oxo-voices i.dim { opacity: .35; }
+
+/* M-Vsynth2's EXTENDED strip (panel.js cb.strip; its controls built by sim.js) */
+.oxo-strip .oxo-x { position: absolute; transform: translateY(-50%); display: flex; align-items: center; gap: 4px;
+  white-space: nowrap; }
+.oxo-strip input[type=text], .oxo-strip select { height: 17px; border-radius: 2px; border: 1px solid rgba(0, 0, 0, .7);
+  background: linear-gradient(var(--lcd-top), var(--lcd-bottom)); color: var(--disp-text); font: 700 10px var(--mono);
+  padding: 0 4px; outline: none; }
+.oxo-strip input[type=text] { width: 130px; }
+.oxo-strip select { width: 92px; }
+.oxo-strip .oxo-btn.oxo-x { position: absolute; transform: translateY(-50%); padding: 0 8px; }
+.oxo-strip .oxo-btn.hidden { display: none; }
+.oxo-strip .k { font-size: 9.5px; }
+/* WRITE's dialog, over the LCD */
+.oxo-dlg { position: absolute; left: 160px; top: 380px; width: 450px; padding: 10px 12px; border-radius: 4px;
+  border: 1.5px solid #000; background: linear-gradient(var(--lcd-top), var(--lcd-bottom)); color: #E0FFFF;
+  font: 12px var(--mono); box-shadow: 0 6px 20px rgba(0, 0, 0, .5); z-index: 5; display: grid;
+  grid-template-columns: auto 1fr; gap: 6px 10px; align-items: center; }
+.oxo-dlg b { grid-column: 1 / -1; font-size: 13px; }
+.oxo-dlg select, .oxo-dlg input { font: 700 12px var(--mono); background: #000; color: #E0FFFF; border: 1px solid #555; height: 22px; padding: 0 4px; line-height: 20px; }
+.oxo-dlg .oxo-btn.red { background: linear-gradient(rgba(173, 15, 13, .85), #AD0F0D); }
+.oxo-dlg .row { grid-column: 1 / -1; display: flex; gap: 8px; justify-content: flex-end; align-items: center; }
+.oxo-dlg .row span { flex: 1; color: var(--disp-text); }
+.oxo-dlg .oxo-btn { position: static; transform: none; padding: 0 10px; height: 20px; }
+
+/* a select's open list: the browser draws it with the select's colours, so give it plain readable ones */
+.oxo option, .oxo optgroup { background: #1B1F22; color: #E8F0F0; font: 13px -apple-system, "Segoe UI", system-ui, sans-serif; }
+.oxo optgroup { color: #9FB3B3; font-weight: 700; }
+/* the menu button's list (Synth2's menu: the panel's colours, and the FM-1 panel shown / folded) */
+.oxo-menu-pop { position: absolute; left: 560px; top: 250px; width: 190px; padding: 6px; border-radius: 4px;
+  border: 1.5px solid #000; background: #1B1F22; color: #E8F0F0; box-shadow: 0 6px 20px rgba(0, 0, 0, .5); z-index: 6;
+  font: 12px -apple-system, "Segoe UI", system-ui, sans-serif; }
+.oxo-menu-pop b { display: block; padding: 4px 6px 2px; color: #9FB3B3; font-size: 10px; letter-spacing: .06em; }
+.oxo-menu-pop div { padding: 4px 6px 4px 20px; border-radius: 3px; cursor: pointer; position: relative; }
+.oxo-menu-pop div:hover { background: #2C3438; }
+.oxo-menu-pop div.on::before { content: "✓"; position: absolute; left: 6px; }
+.oxo-menu-pop hr { border: 0; border-top: 1px solid #333; margin: 4px 0; }
+.oxo-menu-pop div .x { position: absolute; right: 6px; top: 3px; padding: 0 4px; color: #9FB3B3; border-radius: 3px; }
+.oxo-menu-pop div .x:hover { background: #AD0F0D; color: #fff; }
+.oxo-menu-pop { max-height: 520px; overflow-y: auto; top: 90px; }

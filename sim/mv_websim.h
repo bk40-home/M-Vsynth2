@@ -24,3 +24,4 @@ void wsim_btn(int id, int down);        /* a panel button held (1) or let go (0)
 void wsim_enc(int id, int detents);     /* an encoder turned (+ = clockwise); ids are the ENC_* enum */
 void wsim_midi(int st, int d1, int d2); /* one MIDI message in, over USB */
 void wsim_sysex_in(const uint8_t *p, int n);   /* one SysEx in, F0 .. F7 (the program transfer, vs_xfer.h) */
+const char *wsim_param_text(int id, int v, int tempo_sync, int fx_type);   /* a value as the panel shows it (vs_param_text) */

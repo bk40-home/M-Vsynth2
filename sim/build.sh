@@ -14,14 +14,16 @@ OUT=docs/sim
 KIT=third_party/fm1-kit/web
 mkdir -p "$OUT"
 cp sim/index.html sim/sim.js sim/link.js sim/audio-worklet.js "$KIT/theme.css" "$KIT/theme.js" "$KIT/count.js" "$KIT/sim.css" "$OUT"/
+mkdir -p "$OUT/oxo"                                   # the Synth2 panel (index.html uses it; preview.html: the panel alone)
+cp sim/oxo/panel.js sim/oxo/patch.js sim/oxo/panel.css sim/oxo/preview.html sim/oxo/panel-layout.json sim/oxo/LICENSE "$OUT/oxo"/
 BUILD=$(date +%Y%m%d%H%M%S)                            # the build stamp: ?v=<stamp>, so no stale cached script survives
-sed -i "s/__BUILD__/$BUILD/g" "$OUT/index.html" "$OUT/sim.js"
+sed -i "s/__BUILD__/$BUILD/g" "$OUT/index.html" "$OUT/sim.js" "$OUT/oxo/preview.html"
 emcc -O2 -DDINGHY_WEBSIM -DAPP_VER='"sim"' \
     -Isim -Ifirmware/hal -Ifirmware/src -Ifirmware/gen \
     firmware/src/mvsynth2.c firmware/src/vs_dsp.c \
     -sASYNCIFY -sEXIT_RUNTIME=0 -sALLOW_MEMORY_GROWTH=1 \
     -sMODULARIZE=1 -sEXPORT_NAME=MVsynth2 -sENVIRONMENT=web \
-    -sEXPORTED_RUNTIME_METHODS=cwrap,ccall,HEAPU8,HEAPF32,HEAPU16 \
-    -sEXPORTED_FUNCTIONS=_main,_malloc,_free,_wsim_pull,_wsim_fb,_wsim_keys,_wsim_btn,_wsim_enc,_wsim_midi,_wsim_sysex_in \
+    -sEXPORTED_RUNTIME_METHODS=cwrap,ccall,HEAPU8,HEAPF32,HEAPU16,UTF8ToString \
+    -sEXPORTED_FUNCTIONS=_main,_malloc,_free,_wsim_pull,_wsim_fb,_wsim_keys,_wsim_btn,_wsim_enc,_wsim_midi,_wsim_sysex_in,_wsim_param_text \
     -o "$OUT/mvsynth2.js"
 echo "built -> $OUT/ (open http://localhost:8000/sim/ after: python3 -m http.server --directory docs 8000)"

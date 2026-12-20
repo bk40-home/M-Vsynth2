@@ -5,13 +5,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="fm1-count" content="__COUNT__">
 <title>M-Vsynth2 simulator</title>
-<!-- The FM-1 running M-Vsynth2 in the browser: the firmware itself (firmware/src/mvsynth2.c), built to WebAssembly by
+<!-- The FM-1 running M-Vsynth2 in the browser, edited on Synth2's panel (sim/oxo/: generated from Oxo Synth2's layout by
+     tools/oxo_panel_extract.py) with the FM-1's own panel below it: the firmware itself (firmware/src/mvsynth2.c), built to WebAssembly by
      sim/build.sh with sim/vs_websim.c as its platform. The look is fm1-kit's (theme.css, sim.css: the same in every
-     firmware's simulator). ?v=20261126202521: build.sh stamps the build, so no stale cached script. -->
-<link rel="stylesheet" href="theme.css?v=20261126202521">
-<link rel="stylesheet" href="sim.css?v=20261126202521">
-<script src="theme.js?v=20261126202521"></script>
-<script src="count.js?v=20261126202521"></script>
+     firmware's simulator). ?v=20261219232300: build.sh stamps the build, so no stale cached script. -->
+<link rel="stylesheet" href="theme.css?v=20261219232300">
+<link rel="stylesheet" href="sim.css?v=20261219232300">
+<link rel="stylesheet" href="oxo/panel.css?v=20261219232300">
+<style>
+  /* the Synth2 panel on top (sim/oxo/panel.js: Oxo Synth2's layout, generated), the FM-1's own panel folded below */
+  #oxo { width: min(1240px, 100%); margin-top: 14px; border-radius: 6px; overflow: hidden; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35); }
+  #fm1view { width: 800px; max-width: 100%; margin-top: 18px; }
+  #fm1view > summary { cursor: pointer; color: var(--muted, #999); margin-bottom: 10px; }
+</style>
+<script src="theme.js?v=20261219232300"></script>
+<script src="count.js?v=20261219232300"></script>
 
 <header class="kit-top">
   <span class="badge">SIMULATOR</span>
@@ -20,6 +28,7 @@
   <a class="btn" href="../library.html">Patch library</a>
   <a class="btn" href="../cheatsheet.html">Cheat sheet</a>
   <a class="btn" href="../flash/">Firmware</a>
+  <label>Panel <select id="oxoTheme" aria-label="Panel colours"></select></label>
   <label>Theme <select data-theme-picker aria-label="Theme"></select></label>
 </header>
 
@@ -31,6 +40,11 @@
   <span id="mode" class="mode">Emulator</span>
 </div>
 
+<div id="oxo"></div>
+<div id="kbwell"><div id="keys"></div></div>
+
+<details id="fm1view" open>
+<summary>FM-1 panel: its screen, knobs and buttons (menu on the Synth2 panel folds it)</summary>
 <div class="synth">
   <div class="top">
     <div class="kgrid">
@@ -66,18 +80,19 @@
       </div>
     </div>
   </div>
-
-  <div id="kbwell"><div id="keys"></div></div>
 </div>
+</details>
 
 <p class="help"><kbd>Z</kbd>&ndash;<kbd>/</kbd> play the keys &nbsp;·&nbsp; turn a knob: drag, scroll, or focus it and use
   <kbd>&uarr;</kbd><kbd>&darr;</kbd> &nbsp;·&nbsp; <kbd>[</kbd> <kbd>]</kbd> octave &nbsp;·&nbsp; a MIDI keyboard plays it too
   &nbsp;·&nbsp; click &#9654; Start audio first. Nothing is saved when the page closes: keep patches in the
   <a href="../library.html">patch library</a>.<br>
+  Synth2 panel: drag a knob (Shift: fine), scroll, double-click for its INIT value; its CCs go on channel 1, so keep
+  the sim's / FM-1's MIDI channel on OMNI or 1.<br>
   Link FM-1 (an FM-1 running M-Vsynth2 on USB, Chrome or Edge): the sim and the FM-1 keep the same sound both ways;
   you hear the FM-1, the keys play it, PRESETS changes its program. SAVE on the FM-1 keeps a sound.</p>
 </div>
 
-<script src="mvsynth2.js?v=20261126202521"></script>
-<script type="module" src="sim.js?v=20261126202521"></script>
+<script src="mvsynth2.js?v=20261219232300"></script>
+<script type="module" src="sim.js?v=20261219232300"></script>
 </html>

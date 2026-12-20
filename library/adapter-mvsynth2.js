@@ -159,6 +159,33 @@
 
   FK.mvs = {parse, pack, unpack, write, empty, pack7, unpack7, msg, body, homeOf, ownOf, REC7};   /* (the mock and the tests use them) */
 
+  /* ---- the simulator's Synth2 panel (docs/sim/, sim/sim.js): Edit opens a patch there, Keep in library brings it
+   * back into the slot it came from (a pending change, as any other edit here). Over a BroadcastChannel: the page
+   * keeps the slot (ref) and sends only a token; the sim sends 'ready' when it opens, 'got' when it has the patch. */
+  const editCh = typeof BroadcastChannel === "function" ? new BroadcastChannel("mvsynth2-editor") : null;
+  const editRefs = new Map();
+  let editPending = null;
+  if (editCh) editCh.onmessage = e => {
+    const m = e.data || {};
+    if (m.type === "ready" && editPending) editCh.postMessage(editPending);
+    else if (m.type === "got" && editPending && m.token === editPending.token) editPending = null;
+    else if (m.type === "keep" && Array.isArray(m.data)) {
+      const ref = editRefs.get(m.token), d = m.data;
+      const p = unpack(Uint8Array.from(unpack7(d.slice(0, REC7))).slice(0, REC), d.slice(REC7, REC7 + 4), d.slice(REC7 + 4, REC7 + 6));
+      if (!ref || !p) { FK.lib.say("Keep: the slot it came from isn't open here", "bad"); return; }
+      const why = FK.lib.putAt(ref, p, "Kept from the editor: " + p.name.trimEnd());
+      if (why) FK.lib.say(why, "bad");
+    }
+  };
+  function editInSim(p, ref) {
+    if (!editCh) { FK.lib.say("This browser can't hand a patch to the simulator", "bad"); return; }
+    const token = Math.random().toString(36).slice(2);
+    if (ref) editRefs.set(token, ref);
+    editPending = {type: "edit", token, data: [...pack7(pack(p)), ...homeOf(p), ...ownOf(p)]};
+    window.open("sim/", "mvsynth2-sim");
+    editCh.postMessage(editPending);        /* (an open sim takes it now; a new one asks with 'ready') */
+  }
+
   FK.adapter = {
     id: "mvsynth2",
     name: "M-Vsynth2",
@@ -182,7 +209,9 @@
     serialise: p => new TextEncoder().encode(write(p)),
     describe: p => ".sy1, ver 112" + (p && p.fav ? " · ★ favourite" : ""),
     /* the star (#12): an ordinary change to the slot shown (a device slot: pending until Send, undoable) */
-    actions: [{label: "★ Favourite", title: "Star or unstar this patch: the FM-1's SEQ lists the starred ones as FAVOURITES",
+    actions: [{label: "Edit ▸", title: "Open this patch on the simulator's Synth2 panel (Keep in library there brings it back here)",
+               run(p, ref) { editInSim(p, ref); }},
+              {label: "★ Favourite", title: "Star or unstar this patch: the FM-1's SEQ lists the starred ones as FAVOURITES",
                run(p, ref) {
                  if (!ref) { FK.lib.say("Open the patch in its bank or source to star it", "bad"); return; }
                  const why = FK.lib.putAt(ref, FK.adapter.withFav(p, !p.fav), (p.fav ? "Unstarred " : "Starred ") + p.name.trimEnd());

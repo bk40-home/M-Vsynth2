@@ -42,6 +42,11 @@ fi
 if command -v node >/dev/null 2>&1; then
     node third_party/fm1-kit/library/test/model_test.js
     node sim/link-test.mjs                    # the simulator's Link FM-1 (sim/link.js) with pretend devices
+    # the Synth2-panel editor: the layout is current with the submodule and fits M-Vsynth2's parameters
+    T=$(mktemp); python3 tools/oxo_panel_extract.py --out "$T" >/dev/null
+    cmp -s "$T" sim/oxo/panel-layout.json || { echo "FAIL sim/oxo/panel-layout.json is stale: run python3 tools/oxo_panel_extract.py"; exit 1; }
+    node tests/oxo_panel_test.mjs
+    node tests/oxo_patch_test.mjs             # the panel's patch codec and CC values, and link.js local()
     node third_party/fm1-kit/web/test/fm1ota_test.mjs .   # the firmware page's installer: a pretend FM-1, and as tools/fm1_install.py
     if [ -n "$S2" ]; then
         python3 tools/gen_library_page.py --data "$OUT/library_data.json" >/dev/null

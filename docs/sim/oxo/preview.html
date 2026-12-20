@@ -1,0 +1,45 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- P0 of the Synth2-panel editor (claude/mvsynth2-oxo-panel-proposal): the panel drawn from panel-layout.json with
+     Synth2's themes, no engine. The controls move but reach nothing yet; P1 puts this panel into the simulator page.
+     Serve it (python3 -m http.server in docs/) : a file:// page can't fetch the layout. -->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M-Vsynth2 · Synth2 panel (preview)</title>
+<link rel="stylesheet" href="panel.css?v=20261219232300">
+<style>
+  body { margin: 0; background: #222; font: 13px system-ui, sans-serif; color: #ddd; }
+  header { display: flex; gap: 12px; align-items: center; padding: 6px 12px; background: #151515; }
+  header .sp { flex: 1; }
+  #wrap { max-width: 1400px; margin: 0 auto; }
+  #ext { max-width: 1400px; margin: 8px auto; padding: 0 12px; color: #aaa; }
+  #log { font-family: ui-monospace, monospace; }
+</style>
+<header>
+  <b>M-Vsynth2</b><span>Synth2 panel · preview (P0)</span><span class="sp"></span>
+  <label>Theme <select id="theme"></select></label>
+</header>
+<div id="wrap"></div>
+<div id="ext">EXTENDED (P2): <span id="extlist"></span> &nbsp;·&nbsp; last edit: <span id="log">—</span></div>
+<script type="module">
+  import { createPanel } from "./panel.js?v=20261219232300";
+  const layout = await (await fetch("panel-layout.json?v=20261219232300")).json();
+  const log = document.getElementById("log");
+  const panel = createPanel(document.getElementById("wrap"), layout, {
+    onChange: (id, v) => { log.textContent = `${id} ${panel.params[id].name} = ${v}`; },
+    onProgram: (d) => { log.textContent = `program ${d > 0 ? "+1" : "-1"}`; },
+    onWrite: () => { log.textContent = "write"; },
+    onMenu: () => { log.textContent = "menu"; },
+  });
+  panel.setLcd("001: INIT", "M-Vsynth2 · not connected");
+  panel.setVoices(0, 8);
+  const sel = document.getElementById("theme");
+  const saved = (() => { try { return localStorage.getItem("oxo-theme"); } catch { return null; } })();
+  for (const n of panel.themes) sel.add(new Option(n, n));
+  sel.value = panel.setTheme(new URLSearchParams(location.search).get("theme") || saved || layout.defaultTheme);
+  sel.onchange = () => { panel.setTheme(sel.value); try { localStorage.setItem("oxo-theme", sel.value); } catch {} };
+  document.getElementById("extlist").textContent = layout.extended.map((id) => `${id} ${panel.params[id].name}`).join(", ");
+  window.oxoPanel = panel; // for the tests
+</script>
+</html>
