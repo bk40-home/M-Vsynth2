@@ -1,6 +1,17 @@
+<p align="center"><img src="docs/img/home.png" width="240" alt="The M-Vsynth2 home screen on the FM-1: the patch name, a scope of what plays, the four home knobs"></p>
+
 # M-Vsynth2
 
-**Synth2, the open-source recreation of Synth1, on the M-VAVE FM-1.**
+**Synth2, the open-source recreation of Synth1, on the M-VAVE FM-1.** It plays Synth1's `.sy1` patches.
+
+**[Website](https://bk40-home.github.io/M-Vsynth2/)** ·
+[Install from the browser](https://bk40-home.github.io/M-Vsynth2/flash/) ·
+[Play & edit in the browser](https://bk40-home.github.io/M-Vsynth2/sim/) ·
+[Patch library](https://bk40-home.github.io/M-Vsynth2/library.html) · [Cheat sheet](https://bk40-home.github.io/M-Vsynth2/cheatsheet.html) ·
+[Latest release](https://github.com/bk40-home/M-Vsynth2/releases/latest)
+
+> **Complete and tested on the FM-1.** Checked against Synth2's own engine in 379 cases, every factory patch among
+> them.
 
 M-Vsynth2 is open-source firmware for the M-VAVE FM-1. It is the FM-1 edition of
 [Synth2](https://github.com/chab/oxo_synth2), François Chabloz's recreation of **Synth1** (the freeware synthesizer by
@@ -8,20 +19,17 @@ Daichi Laboratory): its floating-point engine rewritten in C99 fixed point for t
 law taken from Synth2's measurements of the original's sound. It plays Synth1's `.sy1` patches: the same 99
 parameters, the same values, in and out.
 
-> **Status: complete and tested on the FM-1.** The engine (stages 4a to 4e of the
-> [port proposal](docs/design/mvsynth2-port-proposal-2026-11-13.md)) plays every Synth1 parameter and is checked
-> against Synth2's own engine in 379 cases, every factory patch among them (`tests/run_compare.sh`). The panel, the
-> banks and the patch transfer (stages 5, 6) are in, and all of it has been checked on the FM-1 itself.
+## Install
 
-## This build
+**From the browser: the [firmware page](https://bk40-home.github.io/M-Vsynth2/flash/)** (Chrome or Edge on a computer).
+Find the FM-1, take the latest release (or a `.fwsc` from your computer), tick the box, Install. It is the
+same update as `tools/fm1_install.py` (fm1-kit's `web/fm1ota.js`): the package is checked first (identity, the update
+loader, every file's CRC; a release's SHA-256 too), a package for another model is refused, and the FM-1's own update
+loader stays until the write is done, so a cut-off install is finished by running it again. On Windows close the
+patch library and any DAW first: only one program can use the FM-1's MIDI port.
 
-```sh
-sh tests/run_unit.sh                              # the tables, the patch, the .sy1 tool, the engine's plumbing
-sh tests/run_compare.sh                           # the engine against Synth2's own, case by case (needs g++, numpy)
-tests/run_host.sh tests/scripts/play.txt          # on your computer: build/host/mvsynth2.wav and the screens
-./build.sh                                        # build/mvsynth2.fwsc
-python3 tools/fm1_install.py build/mvsynth2.fwsc  # or .\flash.ps1 on Windows
-```
+Otherwise: the FM-1 Firmware Hub once listed, or `python3 tools/fm1_install.py mvsynth2-X.Y.fwsc`. If it won't
+start, hold **OCT-** while switching on: the USB rescue.
 
 On the FM-1: the keys play; PRESETS picks the program; the section buttons open the pages (below); HOME's four knobs
 are the patch's own (GLO's HOME KNOBS page; FREQ, RES, AMOUNT and GAIN unless set). HOME shows the patch, a scope of what plays, and what it costs (CPU, PEAK); every screen shows the voices sounding
@@ -73,7 +81,7 @@ strip, CPU, the tempo and the octave.
 | **SAVE** | its screen: KNOB 1 the bank (U1 .. U8), KNOB 2 the slot (it shows what is there, in any bank: REPLACES and its name, or EMPTY SLOT), KNOB 3 the cursor in the name and KNOB 4 (or SELECT) the character under it; SAVE again writes, any other button leaves. The bank goes to flash once nothing sounds |
 | **OCT- OCT+** | the octave; both held 1 s: all notes off |
 
-Every knob, range and choice: the cheat sheet (`docs/cheatsheet.html`), generated from the firmware's own page table.
+Every knob, range and choice: the [cheat sheet](https://bk40-home.github.io/M-Vsynth2/cheatsheet.html), generated from the firmware's own page table.
 
 **The screen** (`firmware/src/vs_ui.c`; [the design](docs/design/mvsynth2-ui-2026-11-14.md)). Every page is the same
 four bands: the section and the page's title (a pip a page of the section, a cell a voice); a graph of what the page
@@ -83,6 +91,16 @@ an arc from the start (a value), from the top (a signed value), a segment a choi
 to the accent colour for 1.5 s, with its value large on the graph. FREQ's thin outer arc is the span the filter
 envelope adds. Six themes (SEA, EMBER, ICE, ORCHID, CRT, PAPER) on GLOBAL 2/4; COLOUR PATCH takes each patch's `.sy1`
 colour as the theme's own.
+
+## Patches to and from a computer
+
+The **[patch library](https://bk40-home.github.io/M-Vsynth2/library.html)** (Chrome or Edge, Web MIDI, USB): your `.sy1` files, Synth1 bank folders and
+zips above, the FM-1's banks below, every name in full. Drag one patch or many onto the slots, **Send** writes only
+what changed and reads each slot back, **Read** and **Download** bring a bank home as a Synth1 bank folder, and
+**Audition** plays a patch on the FM-1 without saving it. The Synth2 Factory bank is built in, and the **Sandbox**
+tries it all with no FM-1 plugged in. The page refuses an FM-1 running another firmware.
+
+Search, shortcuts, the terminal tool and the factory bank: [docs/LIBRARY.md](docs/LIBRARY.md).
 
 ## Bluetooth MIDI
 
@@ -123,84 +141,14 @@ a `.sy1` download (a `fav=1` line, which Synth2 skips). FACTORY can't be written
 settings instead: the library page doesn't see them, but SAVE still carries a starred factory patch's star to the slot
 it goes to. Stars are written to flash (with the bank, or with the settings) once nothing is sounding.
 
-## Patches to and from a computer
-
-**The patch library, `docs/library.html`** (Chrome or Edge, Web MIDI; one self-contained page, nothing loaded from
-anywhere, so it works hosted or opened from disk). What you have opened sits above, the FM-1's banks below, each bank
-shown whole with every name in full:
-
-- **Open** `.sy1` files, a folder (a Synth1 bank folder), a zip bank, or an exported library; drop them on the page
-  too. The Synth2 Factory bank is built in. What you open is kept in this browser.
-- **Find**: search names and tags (`cat:pad tag:warm colour:blue src:factory bank:u1 dup`), or click a category.
-- **Drag** one patch or many onto a slot: they fill from there (**Empty slots only** skips filled ones). Drag inside a
-  bank to move, Alt to copy; drag up to keep device patches in the library. `S` sends the selection to the slot in
-  focus; `Del` clears; `Ctrl+Z` undoes.
-- **Send** writes only what changed, each write acknowledged and read back; **Restore** puts a bank back as it was
-  before the session's first send. **Read**, **Download** (a zip of `NNN.sy1`: a Synth1 bank folder as it stands, which
-  opens in Synth2 and in Synth1), **Export library** (your sources, categories and tags).
-- **Audition** (double-click or `Enter`) plays a patch on the FM-1 without saving it. **Patch details** (`I`): rename,
-  colour, category, tags, the filter and amp envelope drawn.
-- **Sandbox**: a pretend FM-1 inside the page, to try all of it with nothing plugged in.
-- The six themes of the FM-1's screen. The page refuses an FM-1 running another firmware.
-
-Old `.sy1` versions are converted on the way in, exactly as Synth2 converts them. USB only. The page is built by
-`tools/gen_library_page.py` from fm1-kit's library (`third_party/fm1-kit/`, shared with the other FM-1 firmwares) and
-M-Vsynth2's adapter (`library/`). `docs/bank.html`, the old bank page, now opens it.
-
-From a terminal (`pip install mido python-rtmidi`): `python3 tools/sy1_xfer.py send FOLDER --bank 2`, `read --bank 2 OUT/`,
-`play FILE.sy1`, `select 2 12`, `clear --bank 2 12`, `ident`.
-The protocol: `firmware/src/vs_xfer.h`.
-
-The factory bank is a folder, `tools/bank/factory/`: `python3 tools/make_bank.py` turns its `.sy1` files into
-`firmware/gen/vs_factory.h`; rebuild the firmware after.
-
 ## Screen reader
 
-M-Vsynth2 speaks its screen through [fm1-reader](https://github.com/charlesvestal/fm1-reader) by Charles Vestal (issue
-#1): plug the FM-1 in over USB and open the reader's page in Chrome or Edge. The page speaks with its own voice, or hands
-the words to VoiceOver, NVDA, JAWS or TalkBack. The FM-1 sends text and the page does the speaking, so nothing has to
-be installed on the computer.
+M-Vsynth2 speaks its screen through Charles Vestal's [fm1-reader](https://github.com/charlesvestal/fm1-reader): plug the
+FM-1 in over USB and open the reader's page in Chrome or Edge. It speaks with its own voice, or hands the words to
+VoiceOver, NVDA, JAWS or TalkBack, with nothing to install. Pages, knob values, programs, banks, favourites and SAVE
+are all spoken.
 
-- **When the reader connects**, and on its WHERE, the whole screen: the page and its four knobs with their values, and
-  the patch.
-- **A new page or screen**, once page flipping settles: its name (FILTER PAGE 1 OF 2), then its knobs.
-- **A knob turning**: its name and value (FREQUENCY 64) once it settles, and at least every half second while it turns.
-  A CONTROL route says where it goes (ASSIGN 1 TO LFO 1 DEPTH).
-- **PRESETS, a program change, a bank**: the bank, slot and name. **SEQ**: the slot under the cursor and its place
-  (PAD PWM RAW, 3 OF 128; a favourite: PAD PWM RAW, STARRED, 3 OF 128); FAVOURITES also says the bank and slot
-  (PAD PWM RAW, U2 SLOT 3, 1 OF 4). KNOB 2 says STARRED or STAR REMOVED.
-- **SAVE**: where it writes and what it replaces; KNOB 3 says the cursor and its character, KNOB 4 the character
-  (CAPITAL B, SMALL B, SPACE, DASH); the write says SAVED, or NOT SAVED as a warning.
-- **OCT- / OCT+** (OCTAVE UP 1), **all notes off**, the **HOME KNOBS** choices and **GLOBAL** pages.
-
-Nothing is sent until a reader says hello, so a DAW on the same port never sees a byte. The screen's short labels are
-said in full by the words file, `firmware/words.tsv` -> `docs/words/<id>.json` (published with the site; the device
-sends its link). After changing a label, run `python3 tools/gen_words.py firmware/words.tsv docs/words firmware/gen/ann_words.h`
-(tests/run_unit.sh does) and commit both. `sh tests/run_speak.sh` checks a session and audits every message with
-fm1-reader's `tools/audit.mjs` (clone fm1-reader next to this repository). The firmware side is `firmware/src/vs_speak.c`.
-
-## Install
-
-**From the browser: the firmware page, `docs/flash/`** (the site's *Install the firmware*; Chrome or Edge on a
-computer). Find the FM-1, take the latest release (or a `.fwsc` from your computer), tick the box, Install. It is the
-same update as `tools/fm1_install.py` (fm1-kit's `web/fm1ota.js`): the package is checked first (identity, the update
-loader, every file's CRC; a release's SHA-256 too), a package for another model is refused, and the FM-1's own update
-loader stays until the write is done, so a cut-off install is finished by running it again. On Windows close the
-patch library and any DAW first: only one program can use the FM-1's MIDI port.
-
-Otherwise: the FM-1 Firmware Hub once listed, or `python3 tools/fm1_install.py mvsynth2-X.Y.fwsc`. If it won't
-start, hold **OCT-** while switching on: the USB rescue.
-
-**The site** (GitHub Pages, `.github/workflows/pages.yml`): the front page, the firmware page, the patch library, the
-simulator, the cheat sheet. A release (`release.yml`, on a tag `vX.Y`) starts the Pages workflow, which puts that
-release's packages and `firmware/latest.json` (`tools/flash_manifest.py`) beside the firmware page.
-
-**Traffic.** Page views and installs are counted with [GoatCounter](https://www.goatcounter.com) (open source, no
-cookies, nothing personal kept) at <https://bk40.goatcounter.com>, shared with M-vance's site (told apart by path; the
-repo variable `GOATCOUNTER_URL` points this site elsewhere). Local copies never count. Besides views, the firmware page
-sends `M-Vsynth2/flash/start/<identity>`, `.../done/<identity>` and `.../fail/<reason>`: the dashboard's events show
-installs and failures by version.
-GitHub's own figures are under *Insights > Traffic* (14 days) and each release's download counts.
+What it says, and how to change a label: [docs/SCREEN_READER.md](docs/SCREEN_READER.md).
 
 ## Build and run
 
@@ -236,6 +184,19 @@ normal firmware again.
 | `VS_NV` | `8u` | Voices |
 
 Example: `.\flash.ps1 -Defs "-DSH101_SING_TRIM=0.85f -DSH101_RES_TAPER=1.5f"`. More on type 5: [docs/SH101_FILTER.md](docs/SH101_FILTER.md).
+
+### The site and its traffic
+
+**The site** (GitHub Pages, `.github/workflows/pages.yml`): the front page, the firmware page, the patch library, the
+simulator, the cheat sheet. A release (`release.yml`, on a tag `vX.Y`) starts the Pages workflow, which puts that
+release's packages and `firmware/latest.json` (`tools/flash_manifest.py`) beside the firmware page.
+
+**Traffic.** Page views and installs are counted with [GoatCounter](https://www.goatcounter.com) (open source, no
+cookies, nothing personal kept) at <https://bk40.goatcounter.com>, shared with M-vance's site (told apart by path; the
+repo variable `GOATCOUNTER_URL` points this site elsewhere). Local copies never count. Besides views, the firmware page
+sends `M-Vsynth2/flash/start/<identity>`, `.../done/<identity>` and `.../fail/<reason>`: the dashboard's events show
+installs and failures by version.
+GitHub's own figures are under *Insights > Traffic* (14 days) and each release's download counts.
 
 The chip's rules: [docs/RULES.md](docs/RULES.md); the platform's calls: [docs/API.md](docs/API.md).
 
