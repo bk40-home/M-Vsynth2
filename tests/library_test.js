@@ -103,4 +103,5 @@ assert.equal(fac.filter(Boolean).length, data.factory.length);
   back.forEach((e, i) => assert.equal(A.fingerprint(A.parseFile(e.name, e.data)[0]), A.fingerprint(u3[at[i]])));
   n++;
   console.log("library_test: " + n + " ok (" + data.factory.length + " factory patches byte for byte with tools/sy1.py)");
+  process.exit(0);                               // (the pretend FM-1's timers would keep Node waiting)
 })().catch(e => { console.error(e); process.exit(1); });

@@ -1200,7 +1200,7 @@ static uint32_t page_kind(uint32_t p)
 
 static const char *const BTN_NAME[7] = {"LFO", "EDIT", "ENV", "SEL", "FX", "GLO", "ARP"};
 /* GLO's pages after the patch's: HOME KNOBS (the patch's, Kris 18 Nov), then GLOBAL 1/4 MIDI CH, VOICES, TEMPO,
- * CLOCK; 2/4 THEME, COLOUR, BT MIDI; 3/4 KEYS: TOUCH, VEL CURVE, PRESS SENS, LAST VEL (Kris 22 Nov); 4/4 DIAG */
+ * CLOCK; 2/4 THEME, COLOUR, BT MIDI, USB (fm1-base); 3/4 KEYS: TOUCH, VEL CURVE, PRESS SENS, LAST VEL (Kris 22 Nov); 4/4 DIAG */
 enum { GP_KNOBS, GP_MAIN, GP_LOOK, GP_KEYS, GP_DIAG, GP_N };
 static uint32_t gpage;
 
@@ -1371,7 +1371,12 @@ static void ui_draw_global(void)
         k.hot = (uint8_t)ui_ghot(2); k.w = W_CHOICE; k.n = 2; k.idx = set.bt; k.lab = "BT MIDI";   /* (Kris 19 Nov) */
         p = put_s(k.val, bt == 2u ? "LINKED" : bt ? "ON" : "OFF"); *p = 0;
         ui_cell(2, &k);
+#if MV_USB_HOST
+        k.hot = (uint8_t)ui_ghot(3); k.w = W_CHOICE; k.n = 2; k.idx = usb_host; k.lab = "USB";   /* COMPUTER, HOST, LINKED, NOT MIDI */
+        p = put_s(k.val, usb_word()); *p = 0;
+#else
         k.hot = 0; k.w = W_NONE; k.lab = ""; k.val[0] = 0;
+#endif
         ui_cell(3, &k);
     }
     ui_foot_prog();

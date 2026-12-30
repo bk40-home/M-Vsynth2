@@ -7,3 +7,7 @@ __pycache__/
 /_to_delete/
 *.bak_*
 docs/flash/firmware/
+/app/build/
+/app/web/words/
+/firmware.json
+/app/build_defs.h

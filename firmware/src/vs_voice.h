@@ -224,6 +224,7 @@ typedef struct {
     int32_t arp_step, arp_dir, arp_count, arp_gate, arp_acc, arp_play, arp_due;   /* step, direction, frames to the next
                                                    step and gate end, the step's fraction (Q8), the note playing (-1), frames due */
     uint32_t arp_rng;                           /* RANDOM's xorshift */
+    volatile uint8_t arp_start;                 /* MIDI START (main loop): the held keys from the arp's first step, now */
     vs_bus_t bus;                               /* EFFECT, PAN, EQ, DELAY, CHORUS (vs_bus.h) */
     vs_lim_t lim;                               /* the output limiter (vs_lim.h) */
     uint8_t limit;                              /* 1: the limiter on (the firmware); 0: off (tests/vs_render.c, beside Synth2) */

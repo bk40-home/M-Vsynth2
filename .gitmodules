@@ -5,3 +5,6 @@
 	path = third_party/oxo_synth2
 	url = https://github.com/chab/oxo_synth2
 	ignore = dirty
+[submodule "base"]
+	path = base
+	url = https://github.com/tidelands/fm1-base

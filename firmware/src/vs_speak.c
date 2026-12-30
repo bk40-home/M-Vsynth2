@@ -13,7 +13,10 @@
 #ifndef APP_VER
 #define APP_VER "0.0"
 #endif
+#ifndef MV_FM1BASE
 #define ANN_NAME "M-Vsynth2 " APP_VER          /* the HELLO answer: the firmware and its version */
+#endif
+#ifndef MV_FM1BASE                             /* (fm1-base has the announcer and its wire already) */
 #include "ann_words.h"                          /* ANN_WORDS_URL: firmware/gen, made by tools/gen_words.py */
 #include "announce.c"
 
@@ -43,6 +46,7 @@ static int ann_wire_send(const uint8_t *p, uint32_t n)
         return -1;
     return ota_wire_send(p, n);
 }
+#endif
 #endif
 
 /* ---- the text: built in one buffer (not on the stack), cut at ANN_MAX */
@@ -160,6 +164,9 @@ static void sp_global_cell(uint32_t c)
         if (c == 0u) { sp_cat("THEME "); sp_cat(UI_THEMES[set.theme].name); }
         else if (c == 1u) sp_cat(set.colour ? "COLOUR PATCH" : "COLOUR THEME");
         else if (c == 2u) sp_cat(!set.bt ? "BLUETOOTH OFF" : fk_ble_state() == FK_BLE_LINKED ? "BLUETOOTH LINKED" : "BLUETOOTH ON");
+#if MV_USB_HOST
+        else if (c == 3u) { sp_cat("USB "); sp_cat(usb_word()); }
+#endif
     } else if (gpage == GP_KEYS) {              /* (Kris 22 Nov: velocity and pressure from the keys) */
         if (c == 0u) sp_cat(set.touch ? "TOUCH ON" : "TOUCH OFF");
         else if (c == 1u) { sp_cat("VELOCITY CURVE "); sp_signed(set.vcurve); }
