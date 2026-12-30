@@ -5,7 +5,7 @@
  *
  * The panel (proposal 7.1, 7.2; the pages: firmware/gen/vs_params.h VS_PAGES, all 99 parameters):
  *   LFO EDIT ENV SEL FX GLO   a section: the first press opens its page (the one last seen), the next steps
- *                             through its pages (GLO ends on GLOBAL: MIDI CH, VOICES, TEMPO; THEME, COLOUR, BT MIDI;
+ *                             through its pages (GLO ends on GLOBAL: MIDI CH, VOICES, TEMPO; THEME, COLOUR, BT MIDI, USB;
  *                             KEYS: TOUCH, CURVE, SENS; DIAG)
  *   ARP        a tap: the arp on / off (ARP ON, parameter 59: the patch); held: the ARP page
  *   KNOB1..4   the page's four columns (HOME: FREQ, RES, AMOUNT, GAIN; BANK: the bank; SAVE: bank and slot)
@@ -31,17 +31,23 @@
  * Rules of the road (the chip has no FPU and no libgcc): integers only, no float, no 64-bit division.
  * tests/host.c runs this file on a computer: the screen as a PNG, the sound as a WAV.
  * What platform.c offers: docs/API.md. The chip's rules: docs/RULES.md. */
+#ifndef MV_FM1BASE                             /* on fm1-base (app/): app.h names it, fm1-kit's fk_base is the platform */
 #define APP_NAME "M-VSYNTH2"                    /* the rescue and crash screens (platform.c) */
 #define FK_BLE_NAME "M-Vsynth2"                 /* Bluetooth MIDI: "M-Vsynth2 XXXX" (platform.c, fm1-kit fk_ble) */
+#endif
 #define STORE_MAGIC 0x3253564Du                /* "MVS2": our settings never read another fork's (store.h) */
 #define APP_SYSEX_ID 0x7Du                      /* our SysEx's first byte (the transfer, vs_xfer.h; platform.c) */
 #include <stdint.h>
 static void app_idle(void);
 static void app_sysex(const uint8_t *p, uint32_t n);
+#ifdef MV_FM1BASE
+#include "../../third_party/fm1-kit/firmware/fk_base/fk_base.h"   /* Dinghy's names on fm1-base's plat.h */
+#else
 #define LCD_IDLE app_idle                       /* while the screen's DMA runs: MIDI in (platform.c) */
 #define APP_SYSEX app_sysex
 #define SXQ 128u                                /* the SysEx send queue holds a whole screen-reader SAY (vs_speak.c; usb.c) */
 #include "platform.c"
+#endif
 #ifndef FK_BLE
 #define FK_BLE 0                                /* (platform.c sets it on the FM-1) */
 #endif
@@ -92,6 +98,20 @@ static void app_audio(int32_t *out, uint32_t n)
         scope_req = 0;
     }
 }
+
+/* ---- the USB port (v1.9, on fm1-base): the computer's, or the host of a class-compliant USB-MIDI controller. The FM-1
+ * gives the port no power: the controller comes with its own, on a powered hub or adapter. Meanwhile no computer: no USB
+ * audio, library page, editor or update. Bluetooth and the TRS jack go on */
+#if defined(MV_FM1BASE) && FM1B_USB_HOST
+#define MV_USB_HOST 1
+static uint8_t usb_host, usb_bad;               /* HOST chosen (not kept); what is plugged in is no MIDI device */
+static const char *usb_word(void)
+{
+    return !usb_host ? "COMPUTER" : plat_usb_host_state() == USBH_CONNECTED ? "LINKED" : usb_bad ? "NOT MIDI" : "HOST";
+}
+#else
+#define MV_USB_HOST 0
+#endif
 
 /* ---- settings (flash: settings_save, once nothing sounds) */
 static struct {
@@ -172,12 +192,37 @@ static void prog_service(void)                  /* main loop: bring the slot ask
     for (i = VS_NAME; i > 0u && prog_name[i - 1u] == ' '; i--) prog_name[i - 1u] = 0;   /* (centred: no trailing spaces) */
 }
 
+static int landing(void)                        /* another patch is on its way in (the old one still plays) */
+{
+    return xfer.play_due || eng.load_req || slot_want != slot || want_reload || bank_want >= 0;
+}
+static void xfer_sets(void)                     /* the link's SET (vs_xfer.h 09): values into what plays, as a knob does */
+{
+    const int busy = landing();
+    uint32_t i, done = 0;
+    int32_t bad = -1;
+    for (i = 0; i < xfer.set_n && !busy; i++) {
+        const uint32_t id = xfer.set_id[i];
+        const int32_t v = xfer.set_v[i];
+        if (id == VS_XL_TEMPO && v >= 40 && v <= 240) {
+            if (set.tempo != v) { set.tempo = (uint8_t)v; set_changed(); }
+        } else {
+            const int rc = vs_xfer_set(&eng.patch, id, v);
+            if (!rc) { if (bad < 0) bad = (int32_t)id; continue; }
+            if (rc == 2) edited = 1;
+        }
+        done++;
+    }
+    vs_xfer_sets_done(&xfer, done, bad, busy);
+}
+
 static int ann_frame(const uint8_t *p, uint32_t n, uint32_t now);   /* the screen reader's (vs_speak.c, announce.c) */
 static void app_sysex(const uint8_t *p, uint32_t n)   /* platform_poll: main loop */
 {
     if (ann_frame(p, n, fm1_ms)) return;        /* 7D 53 52: the screen reader (ours, the transfer, is 7D 4D 56) */
     if (!vs_xfer_rx(&xfer, &prog, p, n, eng.act == 0u)) return;
     xfer_t = fm1_ms ? fm1_ms : 1u;
+    if (xfer.set_n) xfer_sets();
     if (xfer.select_bank >= 0) {
         bank_want = xfer.select_bank;
         slot_want = (uint32_t)xfer.select_slot;
@@ -332,10 +377,30 @@ static uint32_t home_page(uint32_t id)          /* the page a parameter is on (V
 #include "vs_speak.c"                          /* the screen reader: the screen as words (fm1-reader, issue #1) */
 
 /* ---- MIDI */
+#if MV_USB_HOST
+/* the USB session ended (a controller unplugged, or the switch turned): let go of what it held. The FM-1's own keys,
+ * the TRS jack's and Bluetooth's play on, but for a note both held */
+static uint32_t usb_held[4];                    /* notes on from USB, a bit each */
+static uint8_t usb_ctl;                         /* it moved the bend, the wheel, the pedal or the pressure */
+static void usb_gone(void)
+{
+    uint32_t n;
+    for (n = 0; n < 128u; n++) if (usb_held[n >> 5] >> (n & 31u) & 1u) vs_engine_note_off(&eng, n);
+    for (n = 0; n < 4u; n++) usb_held[n] = 0;
+    if (usb_ctl) { usb_ctl = 0; eng.bend14 = 0; eng.cc[1] = 0; eng.pressure = 0; vs_engine_sustain(&eng, 0); }
+}
+static void usb_service(void)                   /* what happened at the port, for GLOBAL 2/4 */
+{
+    const int m = plat_usb_host_msg();
+    if (m == USBH_MSG_NOMIDI || m == USBH_MSG_LOW) usb_bad = 1;
+    else if (m != USBH_MSG_NONE) usb_bad = 0;
+}
+#endif
 static void midi_in(void)
 {
     uint8_t st, d1, d2;
-    while (midi_get(&st, &d1, &d2) != 0) {
+    int src;
+    while ((src = midi_get(&st, &d1, &d2)) != 0) {
         const uint32_t ty = st & 0xF0u, ch = (st & 0x0Fu) + 1u;
         if (st == 0xF8u) {                      /* clock: the tempo from a beat's 24 ticks */
             if (!clk_t || fm1_ms - clk_t > 500u) { clk_n = 0; clk_t0 = fm1_ms; }
@@ -347,7 +412,19 @@ static void midi_in(void)
             }
             continue;
         }
+        if (st == 0xFAu) {                      /* START: the arp from its first step, the clock's beat from here */
+            eng.arp_start = 1;
+            clk_n = 0; clk_t0 = fm1_ms;
+            continue;
+        }
         if (st >= 0xF0u || (set.ch && ch != set.ch)) continue;
+#if MV_USB_HOST
+        if (src == 1) {
+            if (ty == 0x90u && d2) usb_held[d1 >> 5 & 3u] |= 1u << (d1 & 31u);
+            else if (ty == 0x80u || ty == 0x90u) usb_held[d1 >> 5 & 3u] &= ~(1u << (d1 & 31u));
+            else if (ty == 0xE0u || ty == 0xD0u || (ty == 0xB0u && (d1 == 1u || d1 == 64u))) usb_ctl = 1;
+        }
+#endif
         if (ty == 0x90u && d2) vs_engine_note_on(&eng, d1, d2);
         else if (ty == 0x80u || ty == 0x90u) vs_engine_note_off(&eng, d1);
         else if (ty == 0xE0u) eng.bend14 = (int32_t)((uint32_t)d1 | (uint32_t)d2 << 7) - 8192;
@@ -361,6 +438,10 @@ static void midi_in(void)
             else if (vs_cc_apply(&eng.patch, d1, d2) >= 0) edited = 1;   /* the panel's CC map */
         }
     }
+    (void)src;
+#if MV_USB_HOST
+    if (plat_usb_lost()) usb_gone();            /* (after its last messages) */
+#endif
 }
 static void app_idle(void)
 {
@@ -471,6 +552,15 @@ static void global_edit(uint32_t k, int32_t e)
         else if (k == 1u) set.colour = e > 0;
         else if (k == 2u) { if (set.bt == (e > 0)) return; set.bt = e > 0; fk_ble_enable(set.bt); }   /* (the first ON
                                                    holds the main loop ~0.5 s while the radio calibrates) */
+#if MV_USB_HOST
+        else if (k == 3u) {                     /* USB: not kept, so every start is the computer's (an update always gets in) */
+            if (usb_host == (e > 0)) return;
+            usb_host = e > 0; usb_bad = 0;
+            plat_usb_host(usb_host);
+            ui_gtouch();
+            return;
+        }
+#endif
         else return;
         set_changed();
         ui_gtouch();
@@ -492,11 +582,31 @@ static void global_edit(uint32_t k, int32_t e)
 #define KEY_VEL(k) fk_touch_vel(k)
 #endif
 
+/* MV_APP_STEP 1: app_main is one pass a call, for a host with its own loop (fm1-base, app/app.c; a plugin): its state
+ * (MV_KEEP) is static, the first call is its start-up, each one after it one pass, as M-vance's. 0: it never returns */
+#ifndef MV_APP_STEP
+#ifdef MV_FM1BASE
+#define MV_APP_STEP 1
+#else
+#define MV_APP_STEP 0
+#endif
+#endif
+#if MV_APP_STEP
+#define MV_KEEP static
+static int app_started;                         /* (the host clears it to start over) */
+#else
+#define MV_KEEP
+#endif
 static void app_main(void)
 {
-    uint32_t panic_t = 0, prev = 0, k, cpu_t = 0, pk_slot[12] = {0}, pk_i = 0, avg_us = 0, peak_pc = 0, arp_t = 0, quiet_t = 0;
-    uint8_t held[27] = {0};
+    uint32_t k;
+    MV_KEEP uint32_t panic_t = 0, prev = 0, cpu_t = 0, pk_slot[12] = {0}, pk_i = 0, avg_us = 0, peak_pc = 0, arp_t = 0, quiet_t = 0;
+    MV_KEEP uint8_t held[27] = {0};
     int32_t e;
+#if MV_APP_STEP
+    if (app_started) goto pass;
+    app_started = 1;
+#endif
     vs_engine_init(&eng);
     vs_xfer_init(&xfer);
     if (settings_load(&set, sizeof set) == 0) {}
@@ -528,7 +638,13 @@ static void app_main(void)
     if (getenv("MVS2_SPEAKDUMP")) { speak_dump(getenv("MVS2_SPEAKDUMP")); exit(0); }   /* tests/run_speak.sh */
 #endif
 
+#if MV_APP_STEP
+    return;
+pass:
+    do {                                        /* one pass */
+#else
     for (;;) {
+#endif
         uint32_t keys, down, up, rel, b, base = (uint32_t)(53 + 12 * set.oct), silent;
         platform_poll();
 
@@ -645,6 +761,9 @@ static void app_main(void)
             else if (scr == SCR_GLOBAL) global_edit(col, e);
         }
         midi_in();
+#if MV_USB_HOST
+        usb_service();
+#endif
         prog_service();
         if (scr == SCR_BANK && fav_view && fav_xfer != xfer_t) fav_build();   /* (the computer wrote a bank) */
         if (!(clk_t && fm1_ms - clk_t < 1000u)) eng.bpm_q8 = (uint32_t)set.tempo << 8;   /* no clock: GLOBAL's tempo */
@@ -653,8 +772,10 @@ static void app_main(void)
             uint32_t n = vs_xfer_next(&xfer, &prog, msg, sizeof msg);
             if (n && sysex_send(msg, n)) xfer.rd_n = 0;   /* the computer stopped reading */
             if (!n) {                           /* nothing else to send: the link's report (the simulator's Link FM-1) */
-                n = vs_xfer_link(&xfer, &eng.patch, xfer.play_due || eng.load_req || slot_want != slot || want_reload,
-                                 fm1_ms, msg, sizeof msg);
+                const vs_now_t now = {&eng.patch, prog.bank, slot, set.ch, set.tempo, edited, clk_t && fm1_ms - clk_t < 1000u};
+                const int busy = xfer.play_due || eng.load_req || slot_want != slot || want_reload;
+                n = vs_xfer_link(&xfer, &eng.patch, busy, fm1_ms, msg, sizeof msg);
+                if (!n) n = vs_xfer_link2(&xfer, &now, busy, fm1_ms, msg, sizeof msg);
                 if (n && sysex_send(msg, n)) xfer.link_t = 0;   /* the computer stopped reading: unlinked */
             }
             if (n) xfer_t = fm1_ms ? fm1_ms : 1u;
@@ -718,5 +839,9 @@ static void app_main(void)
         speak();                                /* the screen reader: what changed (nothing while none listens) */
         ann_tick(fm1_ms);
         idle_ok = 0;
+#if MV_APP_STEP
+    } while (0);
+#else
     }
+#endif
 }

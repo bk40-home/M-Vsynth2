@@ -75,7 +75,7 @@ strip, CPU, the tempo and the octave.
 | **ENV** | MOD ENV, FILTER ENV, AMP ENV |
 | **SEL** | FILTER (2 pages), AMP |
 | **FX** | FX SWITCH (EFFECT, DELAY, CHORUS on / off), EFFECT, EQ, DELAY (2 pages), CHORUS (2 pages) |
-| **GLO** | VOICE, UNISON (2 pages), CONTROL (2 pages), HOME KNOBS (which parameter each of HOME's four knobs turns: kept with the patch, so SAVE keeps it; a `.sy1`, or a patch sent without them, gets FREQ, RES, AMOUNT, GAIN), GLOBAL 1/4 (MIDI CH, VOICES, TEMPO; CLOCK reads INT or EXT), GLOBAL 2/4 (THEME, COLOUR, BT MIDI), GLOBAL 3/4 KEYS (TOUCH, CURVE, SENS; LAST VEL reads the last velocity), GLOBAL 4/4 (DIAG) |
+| **GLO** | VOICE, UNISON (2 pages), CONTROL (2 pages), HOME KNOBS (which parameter each of HOME's four knobs turns: kept with the patch, so SAVE keeps it; a `.sy1`, or a patch sent without them, gets FREQ, RES, AMOUNT, GAIN), GLOBAL 1/4 (MIDI CH, VOICES, TEMPO; CLOCK reads INT or EXT), GLOBAL 2/4 (THEME, COLOUR, BT MIDI, USB), GLOBAL 3/4 KEYS (TOUCH, CURVE, SENS; LAST VEL reads the last velocity), GLOBAL 4/4 (DIAG) |
 | **ARP** | tap: the arp on / off; hold 0.4 s: ARP |
 | **SEQ** | BANK: KNOB 1 the bank (FACTORY, U1 .. U8, then FAVOURITES), SELECT or PRESETS its 128 slots; the patch under the cursor plays. KNOB 2 right stars the slot as a favourite, left unstars it |
 | **SAVE** | its screen: KNOB 1 the bank (U1 .. U8), KNOB 2 the slot (it shows what is there, in any bank: REPLACES and its name, or EMPTY SLOT), KNOB 3 the cursor in the name and KNOB 4 (or SELECT) the character under it; SAVE again writes, any other button leaves. The bank goes to flash once nothing sounds |
@@ -111,6 +111,29 @@ It is ON from the factory and kept with the settings. One link at a time, no pai
 and the screen reader stay on USB, and the MIDI clock goes out on USB only. Bluetooth starts at power-on, and the
 first second after that is silent while the radio calibrates. The stack is fm1-base's own (no JieLi library):
 `third_party/fm1-kit/firmware/fk_ble/README.md`. `./build.sh --no-ble` builds without it (`mvsynth2-usb.fwsc`).
+
+## The build on fm1-base
+
+From v1.9 the FM-1's firmware is built on [fm1-base](https://github.com/charlesvestal/fm1-base) (`app/`, submodule
+`base/`), from the same source as before: `firmware/src/mvsynth2.c` and the engine, joined to it by fm1-kit's
+`firmware/fk_base/`. Banks and settings are read by both builds. `sh build-base.sh` builds it, with the open compiler
+[pi32v2-llvm](https://github.com/tidelands/pi32v2-llvm) (fetched once) or, with `FM1B_TOOLCHAIN=jieli`, JieLi's;
+`.\flash.ps1` does it on Windows, and installs. `./build.sh` still builds the one on Dinghy, which the SMK-37 uses.
+`sh tests/run_base.sh` plays every script on both simulators and compares the screens.
+
+## A USB controller on the FM-1
+
+From v1.9 the FM-1 can be the USB host of a class-compliant MIDI controller. On **GLOBAL 2/4** turn **USB** to
+**HOST**, then plug the controller in: it shows **LINKED** (**NOT MIDI**: that device has no MIDI). Turn it back to
+**COMPUTER** for the computer.
+
+- The FM-1 gives the port **no power**: use a powered USB hub or a powered adapter.
+- On HOST there is no computer: no USB audio, patch library, web editor or update. Bluetooth and the TRS jack go on.
+- It is not kept: the FM-1 always starts on COMPUTER, so an update always gets in.
+- Unplugged with keys held, the notes end; the pedal, the bend and the wheel go back to rest.
+- Looking for a device can hold the screen for a moment. The sound plays on.
+
+The driver is felucca-bsp's, through fm1-base. The SMK-37 build does not have it.
 
 ## Velocity and pressure from the keys
 
@@ -152,17 +175,20 @@ What it says, and how to change a label: [docs/SCREEN_READER.md](docs/SCREEN_REA
 
 ## Build and run
 
-M-Vsynth2 is built on [Dinghy](https://github.com/zvenson/dinghy) as [M-vance](https://github.com/bk40-home/M-vance)
-carries it, and keeps its platform unchanged. The toolchain and SDK are M-vance's (its README, "Build and run").
+The FM-1's firmware is built on fm1-base (above), the SMK-37's on [Dinghy](https://github.com/zvenson/dinghy) as
+[M-vance](https://github.com/bk40-home/M-vance) carries it, with M-vance's toolchain (its README, "Build and run").
 
 ```sh
-git submodule update --init third_party/oxo_synth2   # Synth2: read by the generators and compare tools only
+git submodule update --init --recursive base          # fm1-base, with felucca-bsp
+git submodule update --init third_party/fm1-kit third_party/oxo_synth2   # (oxo_synth2: the generators and tests only)
+tools/get_sdk.sh                            # three files of JieLi's SDK, once
 sh tests/run_unit.sh                        # the engine's unit tests
 tests/run_host.sh [script]                  # the firmware on your computer: sound as a WAV, the screens as PNGs
 sh tests/run_compare.sh                     # each fixed-point part beside Synth2's float one
 sh tests/run_docs.sh                        # the cheat sheet and the web page's screens, from the firmware
-./build.sh                                  # build/mvsynth2.fwsc
-python3 tools/fm1_install.py build/mvsynth2.fwsc
+sh tests/run_base.sh                        # the same scripts on both platforms' simulators, compared
+AC79_SDK=~/.ac79-sdk sh build-base.sh       # app/build/mvsynth2.fwsc
+python3 base/tools/fm1_install.py app/build/mvsynth2.fwsc
 ```
 
 On Windows, `.\flash.ps1` does the same through WSL.
@@ -170,7 +196,7 @@ On Windows, `.\flash.ps1` does the same through WSL.
 ### Build settings
 
 Set at build time, with no code to edit: `.\flash.ps1 -Defs "-DNAME=value"` on Windows, or
-`DINGHY_DEFS="-DNAME=value" ./build.sh`. Several go in one string, separated by spaces. The next build without them is the
+`MV_DEFS="-DNAME=value" sh build-base.sh` (on Dinghy `DINGHY_DEFS=".." ./build.sh`). Several go in one string, separated by spaces. The next build without them is the
 normal firmware again.
 
 | Setting | Default | What it does |

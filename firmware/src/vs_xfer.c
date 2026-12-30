@@ -54,6 +54,55 @@ static uint32_t want_bank(vs_prog_t *g, uint32_t bb, int silent)
     return VS_XF_OK;
 }
 
+/* LINK2's and SET's values: 16 bits on the wire. The routing words are 0..65535 or -1 (none), all else is signed */
+static uint32_t xl_word(int32_t v) { return (uint32_t)v & 0xFFFFu; }
+static int32_t xl_value(uint32_t id, uint32_t w)
+{
+    const int route = id < VS_NALL && (VS_PARAMS[id].kind == VS_K_SRC || VS_PARAMS[id].kind == VS_K_DST);
+    return w == 0xFFFFu ? -1 : route || w < 0x8000u ? (int32_t)w : (int32_t)w - 65536;
+}
+static uint8_t *xl_put(uint8_t *d, uint32_t w) { *d++ = (uint8_t)(w >> 14 & 3u); *d++ = (uint8_t)(w >> 7 & 0x7Fu); *d++ = (uint8_t)(w & 0x7Fu); return d; }
+static void xl_patch(const vs_patch_t *p, uint16_t *v)   /* the patch's part of the table (the ids between stay 0) */
+{
+    uint8_t hk[VS_HOME_N];
+    uint32_t i;
+    for (i = 0; i < VS_NALL; i++) v[i] = (uint16_t)xl_word(p->v[i]);
+    vs_home_get(p, hk);
+    for (i = 0; i < VS_HOME_N; i++) v[VS_XL_HOME + i] = hk[i];
+}
+static uint32_t xl_name(const vs_patch_t *p)
+{
+    uint32_t h = 2166136261u, i;
+    for (i = 0; i < VS_NAME; i++) h = (h ^ (uint8_t)p->name[i]) * 16777619u;
+    return (h ^ p->color ^ (uint32_t)p->fav << 7) * 16777619u;
+}
+int vs_xfer_set(vs_patch_t *p, uint32_t id, int32_t v)
+{
+    int32_t was;
+    if (id < VS_NALL) {
+        if (v < VS_PARAMS[id].min || v > VS_PARAMS[id].max) return 0;
+        was = p->v[id];
+        vs_param_set(p, id, v);
+        return p->v[id] != was ? 2 : 1;
+    }
+    if (id - VS_XL_HOME < VS_HOME_N) {
+        const uint32_t k = id - VS_XL_HOME;
+        if (v != (int32_t)VS_HOME_DEF && (v < 0 || !vs_home_ok((uint32_t)v))) return 0;
+        was = p->home[k];
+        p->home[k] = v == (int32_t)VS_HOME_DEF ? vs_home_default(k) : (uint8_t)v;
+        return p->home[k] != was ? 2 : 1;
+    }
+    return 0;
+}
+void vs_xfer_sets_done(vs_xfer_t *x, uint32_t done, int32_t bad, int busy)
+{
+    uint32_t i;
+    if (!busy) for (i = 0; i < x->set_n; i++) x->two_v[x->set_id[i]] = (uint16_t)xl_word(x->set_v[i]);   /* (no echo; a
+                                                   refused one differs from what plays, so it is reported as it is) */
+    x->set_n = 0;
+    ack(x, VS_XF_SET, busy ? 0u : done, bad < 0 ? 0u : (uint32_t)bad, busy ? VS_XF_BUSY : bad < 0 ? VS_XF_OK : VS_XF_REFUSED);
+}
+
 int vs_xfer_rx(vs_xfer_t *x, vs_prog_t *g, const uint8_t *body, uint32_t n, int silent)
 {
     const uint8_t *d;
@@ -91,6 +140,7 @@ int vs_xfer_rx(vs_xfer_t *x, vs_prog_t *g, const uint8_t *body, uint32_t n, int 
         x->play_due = 1;
         if (x->link_t) {                        /* linked: the page has it (no echo) */
             vs_patch_pack(&x->play, &x->link_has); vs_home_get(&x->play, x->link_home); vs_own_get(&x->play, x->link_own);
+            xl_patch(&x->play, x->two_v); x->two_v[VS_XL_EDITED] = 1u; x->two_adopt = 1;
         }
         ack(x, cmd, 0, 0, VS_XF_OK);
         break;
@@ -108,8 +158,26 @@ int vs_xfer_rx(vs_xfer_t *x, vs_prog_t *g, const uint8_t *body, uint32_t n, int 
         break;
     case VS_XF_LINK:
         if (len != 0u) { ack(x, cmd, 0, 0, VS_XF_BADMSG); break; }
-        x->link_req = 1;                        /* (vs_xfer_link: the dump, and the link opened or renewed) */
+        x->link_req = 1; x->link_two = 0;       /* (vs_xfer_link: the dump, and the link opened or renewed) */
         break;
+    case VS_XF_LINK2:
+        if (len != 1u || d[0] > 1u) { ack(x, cmd, 0, 0, VS_XF_BADMSG); break; }
+        x->link_req = x->link_two = d[0];
+        if (!d[0]) x->link_t = 0;
+        ack(x, cmd, 0, 0, VS_XF_OK);
+        break;
+    case VS_XF_SET: {
+        uint32_t i;
+        if (!len || len % 4u || len > 4u * VS_XL_SETS) { ack(x, cmd, 0, 0, VS_XF_BADMSG); break; }
+        for (i = 0; i < len; i++) if (d[i] >= (i % 4u == 0u ? VS_XL_N : i % 4u == 1u ? 4u : 128u)) break;
+        if (i < len) { ack(x, cmd, 0, d[i & ~3u], VS_XF_BADMSG); break; }
+        x->set_n = (uint8_t)(len / 4u);
+        for (i = 0; i < x->set_n; i++, d += 4) {
+            x->set_id[i] = d[0];
+            x->set_v[i] = xl_value(d[0], (uint32_t)d[1] << 14 | (uint32_t)d[2] << 7 | d[3]);
+        }
+        break;                                  /* (the app sets them, then vs_xfer_sets_done) */
+    }
     case VS_XF_SELECT:
         if (len != 2u || bb > VS_NBANK || ss >= VS_NPROG) { ack(x, cmd, bb, ss, VS_XF_BADMSG); break; }
         x->select_bank = (int16_t)bb; x->select_slot = (int16_t)ss;
@@ -173,13 +241,13 @@ uint32_t vs_xfer_link(vs_xfer_t *x, const vs_patch_t *now, int busy, uint32_t ms
     vs_rec_t r;
     uint8_t hk[VS_HOME_N], ow[VS_NOWN];
     uint32_t i;
-    if (cap < VS_XF_MSG_MAX || busy) return 0;
+    if (cap < VS_XF_MSG_MAX || busy || x->link_two) return 0;
     if (x->link_req) {                          /* LINK: the dump, whatever the page has */
         x->link_req = 0;
         x->link_t = ms | 1u;                    /* (never 0: 0 is "not linked") */
     } else {
         if (!x->link_t) return 0;
-        if (ms - x->link_t >= VS_XF_LINK_HOLD) { x->link_t = 0; return 0; }   /* the page went quiet: unlinked */
+        if ((int32_t)(ms - x->link_t) >= (int32_t)VS_XF_LINK_HOLD) { x->link_t = 0; return 0; }   /* the page went quiet: unlinked */
         if (ms - x->link_tx < VS_XF_LINK_GAP) return 0;
         vs_patch_pack(now, &r);
         vs_home_get(now, hk);
@@ -205,4 +273,52 @@ uint32_t vs_xfer_link(vs_xfer_t *x, const vs_patch_t *now, int busy, uint32_t ms
         x->tx_n++;
         return frame(out, VS_XF_EDIT, d, VS_XF_REC7 + VS_XF_EXTRA);
     }
+}
+
+uint32_t vs_xfer_link2(vs_xfer_t *x, const vs_now_t *now, int busy, uint32_t ms, uint8_t *out, uint32_t cap)
+{
+    static uint16_t v[VS_XL_N];                 /* (main loop only; off the stack) */
+    const uint32_t place = now->bank << 16 | now->slot << 8 | now->ch;
+    uint32_t i, name, n = 0, first = 0, whole = 0;
+    if (cap < VS_XF_MSG_MAX || busy || !x->link_two) return 0;
+    if (x->link_req) {
+        x->link_req = 0;
+        x->link_t = ms | 1u;
+        whole = 1;
+    } else {
+        if (!x->link_t) return 0;
+        if ((int32_t)(ms - x->link_t) >= (int32_t)VS_XF_LINK_HOLD) { x->link_t = 0; return 0; }
+    }
+    xl_patch(now->p, v);
+    v[VS_XL_TEMPO] = now->tempo;
+    v[VS_XL_EDITED] = now->edited;
+    name = xl_name(now->p);
+    if (x->two_adopt) { x->two_adopt = 0; x->two_name = name; }
+    for (i = 0; i < VS_XL_N; i++) if (v[i] != x->two_v[i] && !n++) first = i;
+    if (whole || n > VS_XL_FEW || place != x->two_place || name != x->two_name) {
+        vs_rec_t r;
+        uint8_t d[6u + VS_XF_REC7 + VS_XF_EXTRA];
+        if (!whole && ms - x->link_tx < VS_XF_LINK_GAP) return 0;
+        d[0] = (uint8_t)now->bank; d[1] = (uint8_t)now->slot;
+        d[2] = (uint8_t)((now->edited ? VS_XL_FL_EDITED : 0u) | (now->clock ? VS_XL_FL_CLOCK : 0u));
+        d[3] = (uint8_t)(now->tempo >> 7); d[4] = now->tempo & 0x7Fu; d[5] = now->ch;
+        vs_patch_pack(now->p, &r);
+        vs_xfer_pack7(r.b, VS_REC, d + 6);
+        vs_home_get(now->p, d + 6u + VS_XF_REC7);
+        vs_own_get(now->p, d + 6u + VS_XF_REC7 + VS_HOME_N);
+        for (i = 0; i < VS_XL_N; i++) x->two_v[i] = v[i];
+        x->two_place = place; x->two_name = name;
+        x->link_tx = ms;
+        x->tx_n++;
+        return frame(out, VS_XF_STATE, d, sizeof d);
+    }
+    if (n) {                                    /* one a pass: a turned knob is one value, and a pass is short */
+        uint8_t d[4];
+        d[0] = (uint8_t)first;
+        (void)xl_put(d + 1, v[first]);
+        x->two_v[first] = v[first];
+        x->tx_n++;
+        return frame(out, VS_XF_VALUE, d, sizeof d);
+    }
+    return 0;
 }

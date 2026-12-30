@@ -7,20 +7,18 @@
 
 .DESCRIPTION
   Run  .\flash.ps1  with no arguments and pick from a menu. Or drive it directly:
-    -Build firmware (default)  WSL unit tests, WSL `sh build.sh` -> build\mvsynth2.fwsc, install over USB-MIDI.
+    -Build firmware (default)  WSL unit tests, WSL `sh build-base.sh` (on fm1-base, the open compiler) ->
+                               app\build\mvsynth2.fwsc, install over USB-MIDI.
     -Build sim                 WSL `sh sim/build.sh` -> docs\sim (WebAssembly). Needs Emscripten (emsdk) in WSL.
     -Build all                 the firmware flow, then the simulator.
-    -Build dock                the fm1-dock module (dock/): build\M-VSYNTH2.dock, to deploy from fm1-dock's console.
-                               Needs an fm1-dock checkout in WSL (FM1_DOCK, default ~/fm1-dock: cloned the first time)
-                               and the same JieLi toolchain (JIELI_TOOLCHAIN) as the firmware.
     -Serve                     after a sim build (or on its own), serve docs\ on http://localhost:<ServePort>.
     -Bank <file.syx>           rebuild the factory bank first (make_bank --from-device); path is repo-relative.
     -SkipTests / -NoInstall    as before.
-    -Defs "<-D...>"            build the firmware with these defines (DINGHY_DEFS), e.g. a trial of the build switches
-                               in firmware/src/mv_build.h. The unit tests run as normal; the next build without -Defs
-                               is the normal firmware again.
-    -Trial                     the fm1-dock module's cuts on the standalone firmware (menu 8):
-                               -Defs "-DMV_DEBUG=0 -DMV_XFER=0 -DMV_DLY_MS=900u"
+    -Defs "<-D...>"            build the firmware with these settings (the README's "Build settings"). The unit tests run as
+                               normal; the next build without -Defs is the normal firmware again.
+    -Jieli                     the same firmware with JieLi's compiler, to compare.
+    -Dinghy                    the build on Dinghy instead (`sh build.sh`, what v1.8 and before were and the SMK-37 is).
+    -InstallOnly               no build: install the package already built (it also finishes an interrupted install).
 
   WSL builds this folder in place (/mnt/c/...) through a login shell, so JIELI_TOOLCHAIN / AC79_SDK (firmware)
   and the emsdk env (sim) set in your WSL profile are used.
@@ -32,12 +30,11 @@
   .\flash.ps1 -Build sim -Serve                 build the simulator and serve it
   .\flash.ps1 -Build all -Serve                 firmware (tests+build+flash), then sim, then serve
   .\flash.ps1 -Bank mvsynth2-bank-renamed.syx     rebuild the factory bank first, then build + flash
-  .\flash.ps1 -Trial                            the dock module's cuts: build + flash (.\flash.ps1 puts it back)
-  .\flash.ps1 -Build dock                       the fm1-dock module -> build\M-VSYNTH2.dock
-  .\flash.ps1 -Defs "-DMV_DLY_MS=900u" -SkipTests   any defines: build + flash
+  .\flash.ps1 -Defs "-DSH101_SING_TRIM=0.85f"    a build setting: build + flash
+  .\flash.ps1 -InstallOnly                      flash what is built already
 #>
 param(
-    [ValidateSet('firmware','sim','all','dock')]
+    [ValidateSet('firmware','sim','all')]
     [string]$Build = 'firmware',
     [switch]$SkipTests,
     [switch]$NoInstall,
@@ -47,12 +44,15 @@ param(
     [string]$Port = "",
     [switch]$NoPause,
     [string]$Defs = "",
-    [switch]$Trial
+    [switch]$Jieli,
+    [switch]$Dinghy,
+    [switch]$InstallOnly
 )
 
 $ErrorActionPreference = "Stop"
 $root = $PSScriptRoot
-$pkg = Join-Path $root "build\mvsynth2.fwsc"
+$pkg = Join-Path $root $(if ($Dinghy) { "build\mvsynth2.fwsc" } else { "app\build\mvsynth2.fwsc" })
+$installer = if ($Dinghy) { "tools\fm1_install.py" } else { "base\tools\fm1_install.py" }
 
 function Finish([int]$code, [string]$msg) {
     if ($code -eq 0) { Write-Host "`n$msg" -ForegroundColor Green } else { Write-Host "`n$msg" -ForegroundColor Red }
@@ -68,14 +68,9 @@ function Invoke-Wsl([string]$what, [string]$cmd) {
 
 if (-not (Get-Command wsl.exe -ErrorAction SilentlyContinue)) { Finish 1 "wsl.exe not found: install WSL first." }
 
-# the dock module's cuts on the standalone firmware (firmware/src/mv_build.h; Kris 12 Nov): no DEBUG page, no SysEx
-# transfer, the delay lines 900 ms
-$TrialDefs = "-DMV_DEBUG=0 -DMV_XFER=0 -DMV_DLY_MS=900u"
-if ($Trial) { $Defs = $TrialDefs }
-
 # what to run, as plain flags (set from the menu, or from the switches above)
 $doTests = $false; $doFirmware = $false; $doInstall = $false; $doSim = $false; $doServe = $false; $bankFile = $Bank
-$doDock = $false
+$doBuild = $true
 
 if ($PSBoundParameters.Count -eq 0) {
     # ---- interactive menu (no arguments were given) ----
@@ -88,8 +83,7 @@ if ($PSBoundParameters.Count -eq 0) {
     Write-Host "  5  Everything: firmware flash + simulator + serve"
     Write-Host "  6  Rebuild factory bank from a .syx, then firmware flash"
     Write-Host "  7  Serve docs only (no build)"
-    Write-Host "  8  Firmware TRIAL: the dock module's cuts ($TrialDefs), flash"
-    Write-Host "  9  fm1-dock module: test, build build\M-VSYNTH2.dock (deploy it from fm1-dock's console)"
+    Write-Host "  8  Flash only: the firmware already built (also after an interrupted install)"
     Write-Host "  Q  Quit"
     $choice = Read-Host "Choose [1]"
     if ([string]::IsNullOrWhiteSpace($choice)) { $choice = "1" }
@@ -103,8 +97,7 @@ if ($PSBoundParameters.Count -eq 0) {
               if ([string]::IsNullOrWhiteSpace($bankFile)) { Finish 1 "No bank file given." }
               $doTests = $true; $doFirmware = $true; $doInstall = $true }
         "7" { $doServe = $true }
-        "8" { $Defs = $TrialDefs; $doTests = $true; $doFirmware = $true; $doInstall = $true }
-        "9" { $doTests = $true; $doDock = $true }
+        "8" { $doFirmware = $true; $doInstall = $true; $doBuild = $false }
         "Q" { Finish 0 "Nothing to do." }
         default { Finish 1 "Unknown choice '$choice'." }
     }
@@ -112,19 +105,19 @@ if ($PSBoundParameters.Count -eq 0) {
     # ---- driven by switches ----
     $doFirmware = $Build -in @('firmware','all')
     $doSim      = $Build -in @('sim','all')
-    $doDock     = $Build -eq 'dock'
-    if ($doDock) { $doTests = -not $SkipTests }
-    $doTests    = $doFirmware -and -not $SkipTests
+    $doBuild    = -not $InstallOnly
+    $doTests    = $doFirmware -and $doBuild -and -not $SkipTests
     $doInstall  = $doFirmware -and -not $NoInstall
     $doServe    = [bool]$Serve
 }
 
-# ---- the defines for the firmware build (-Defs / -Trial / menu 8). Only what a -D list needs is allowed, so the line
-# reaches bash as typed: it goes in single quotes, which Windows PowerShell passes to wsl.exe unchanged (the double
-# quotes of a typed  bash -lc '...DINGHY_DEFS="..."...'  are what it strips, so the defines never arrived)
+if ($Dinghy -and $Jieli) { Finish 1 "-Jieli is for the fm1-base build: the one on Dinghy (-Dinghy) always has JieLi's compiler." }
+# -Defs: only what a -D list needs is allowed, so the line reaches bash as typed: it goes in single quotes, which Windows
+# PowerShell passes to wsl.exe unchanged (it strips double quotes, so the defines never arrived)
 $Defs = $Defs.Trim()
 if ($Defs -and $Defs -notmatch '^[-A-Za-z0-9_=. ]+$') { Finish 1 "-Defs: only -D options (letters, digits, _ = . - and spaces): '$Defs'" }
-$buildCmd = if ($Defs) { "DINGHY_DEFS='$Defs' sh build.sh" } else { "sh build.sh" }
+$buildCmd = if ($Dinghy) { "sh build.sh" } elseif ($Jieli) { "FM1B_TOOLCHAIN=jieli sh build-base.sh" } else { "sh build-base.sh" }
+if ($Defs) { $buildCmd = $(if ($Dinghy) { "DINGHY_DEFS" } else { "MV_DEFS" }) + "='$Defs' " + $buildCmd }
 if ($Defs -and $doFirmware) { Write-Host "`nFirmware build with: $Defs   (run .\flash.ps1 again without it for the normal firmware)" -ForegroundColor Yellow }
 
 # ---- 0. rebuild the factory bank first (optional): make_bank --from-device <file.syx>
@@ -141,12 +134,14 @@ if ($doTests) {
 
 # ---- 2. firmware build (+ flash over USB-MIDI)
 if ($doFirmware) {
-    $before = if (Test-Path $pkg) { (Get-Item $pkg).LastWriteTime } else { [datetime]::MinValue }
-    $rc = Invoke-Wsl "build" $buildCmd
-    if ($rc -ne 0) { Finish $rc "Build FAILED (exit $rc): nothing installed." }
-    if (-not (Test-Path $pkg) -or (Get-Item $pkg).LastWriteTime -le $before) {
-        Finish 1 "Build reported success but $pkg was not rewritten: not installing an old package."
-    }
+    if ($doBuild) {
+        $before = if (Test-Path $pkg) { (Get-Item $pkg).LastWriteTime } else { [datetime]::MinValue }
+        $rc = Invoke-Wsl "build" $buildCmd
+        if ($rc -ne 0) { Finish $rc "Build FAILED (exit $rc): nothing installed." }
+        if (-not (Test-Path $pkg) -or (Get-Item $pkg).LastWriteTime -le $before) {
+            Finish 1 "Build reported success but $pkg was not rewritten: not installing an old package."
+        }
+    } elseif (-not (Test-Path $pkg)) { Finish 1 "No package at ${pkg}: build it first." }
     Write-Host ("Package: {0} ({1:N0} bytes, {2})" -f $pkg, (Get-Item $pkg).Length, (Get-Item $pkg).LastWriteTime)
 
     if ($doInstall) {
@@ -154,9 +149,9 @@ if ($doFirmware) {
         $py = Get-Command py.exe -ErrorAction SilentlyContinue
         if ($py) { $pyArgs = @("-3") } else { $py = Get-Command python.exe -ErrorAction SilentlyContinue; $pyArgs = @() }
         if (-not $py) { Finish 1 "No Windows Python found. Install it, then: py -m pip install mido python-rtmidi" }
-        $inst = @((Join-Path $root "tools\fm1_install.py"), $pkg, "--yes")
+        $inst = @((Join-Path $root $installer), $pkg, "--yes")
         if ($Port) { $inst += @("--port", $Port) }
-        Write-Host "`n== install (Windows: $($py.Name) tools\fm1_install.py)" -ForegroundColor Cyan
+        Write-Host "`n== install (Windows: $($py.Name) $installer)" -ForegroundColor Cyan
         & $py.Source @pyArgs @inst
         $rc = $LASTEXITCODE
         $hint = @{
@@ -164,7 +159,7 @@ if ($doFirmware) {
             1   = "Install cancelled or failed."
             2   = "Bad arguments or package, or mido / python-rtmidi missing: py -m pip install mido python-rtmidi"
             3   = "FM-1 not found. Is it plugged in and on? Close anything holding its MIDI port (bank.html in Chrome, a DAW): Windows MIDI ports are exclusive."
-            4   = "Connection lost during the install. Run again (option 1 / -SkipTests): an interrupted install is finished by the next one."
+            4   = "Connection lost during the install. Run again (option 8 / -InstallOnly): an interrupted install is finished by the next one."
             5   = "Timeout: the loader or the restart never came. Run again; if the FM-1 stays black, hold OCT- at power-on (USB rescue)."
             6   = "Wrong model or another identity after the install (or the FM-1 is in another firmware's update mode)."
             130 = "Interrupted. If the FM-1 is in update mode, run the install again to finish it."
@@ -172,28 +167,11 @@ if ($doFirmware) {
         $msg = $hint[$rc]; if (-not $msg) { $msg = "Install ended with exit $rc." }
         if ($rc -ne 0) { Finish $rc $msg }        # firmware flash failed: stop (don't go on to the sim)
         Write-Host "`n$msg" -ForegroundColor Green
-        if ($Defs) { Write-Host "This is a TRIAL build ($Defs). .\flash.ps1 (menu 1) puts the normal firmware back." -ForegroundColor Yellow }
+        if ($Defs) { Write-Host "Built with $Defs. .\flash.ps1 (menu 1) puts the normal firmware back." -ForegroundColor Yellow }
+        if ($Dinghy) { Write-Host "This is the build on Dinghy. .\flash.ps1 (menu 1) puts the normal firmware back." -ForegroundColor Yellow }
     } else {
         Write-Host "`nFirmware built: $pkg" -ForegroundColor Green
     }
-}
-
-# ---- 2b. the fm1-dock module (dock/): fm1-dock's tools/hbmod.py builds it from this folder in place. No double
-# quotes in the WSL line (Windows PowerShell would strip them): the paths have no spaces
-if ($doDock) {
-    $dockPkg = Join-Path $root "build\M-VSYNTH2.dock"
-    $before = if (Test-Path $dockPkg) { (Get-Item $dockPkg).LastWriteTime } else { [datetime]::MinValue }
-    # (JIELI_TOOLCHAIN: build.sh's default, ~/.jieli/toolchain, when the profile does not set it: fm1-dock's
-    # build.py has none of its own)
-    $rc = Invoke-Wsl "fm1-dock module" ('export JIELI_TOOLCHAIN=${JIELI_TOOLCHAIN:-$HOME/.jieli/toolchain}; ' +
-        'R=$PWD; D=${FM1_DOCK:-$HOME/fm1-dock}; ' +
-        '[ -d $D/tools ] || git clone --depth 1 https://github.com/joakimeriksson/fm1-dock $D || exit 1; ' +
-        'cd $D && python3 tools/hbmod.py $R/dock && mkdir -p $R/build && cp build/modules/dock.dock $R/build/M-VSYNTH2.dock')
-    if ($rc -ne 0) { Finish $rc "fm1-dock module build FAILED (exit $rc)." }
-    if (-not (Test-Path $dockPkg) -or (Get-Item $dockPkg).LastWriteTime -le $before) {
-        Finish 1 "The module build reported success but $dockPkg was not rewritten."
-    }
-    Write-Host ("`nModule: {0} ({1:N0} bytes). Deploy it from https://joakimeriksson.github.io/fm1-dock/#console (Chrome / Edge)" -f $dockPkg, (Get-Item $dockPkg).Length) -ForegroundColor Green
 }
 
 # ---- 3. simulator build (WebAssembly into docs\sim)

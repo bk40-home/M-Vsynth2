@@ -39,7 +39,7 @@ Drive, diode level and knee, and resonance against the slider are fitted to TAL-
 ## Settings
 
 Type 5's settings are build defines: set them with `.\flash.ps1 -Defs "-DNAME=value"` (Windows) or
-`DINGHY_DEFS="-DNAME=value" ./build.sh`, no code to edit. The defaults are in `firmware/src/vs_voice.h`, and the full list is in the README's "Build settings".
+`MV_DEFS="-DNAME=value" sh build-base.sh`, no code to edit. The defaults are in `firmware/src/vs_voice.h`, and the full list is in the README's "Build settings".
 
 | Setting | Default | |
 |:---|:---|:---|

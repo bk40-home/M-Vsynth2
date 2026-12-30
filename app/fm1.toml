@@ -1,0 +1,30 @@
+# M-Vsynth2's build settings on fm1-base (base/tools/build.py lists every key)
+title = "M-Vsynth2"
+name = "MVSYNTH2"
+id_prefix = "FM-1_9681"        # M-Vsynth2's on the hub (968100N on Dinghy): dev FM-1_968100, releases FM-1_9681XXYYZZ
+usb_manufacturer = "bk40-home"
+usb_product = "M-Vsynth2"
+usb_serial = true
+usb_audio_in = true            # the computer records the FM-1
+usb_audio_out = true           # and plays through it
+o2 = ["dsp.c"]                 # the engine; the rest is one unit at -Os
+o2_cflags = ["-DMV_FM1BASE=1"]
+include = [".", "../firmware/src", "../firmware/gen"]
+words = "../firmware/words.tsv"
+cpu2 = true                    # half the voices on the second core
+cpu2_fallback = true           # one core after a failure, until power-off, as on Dinghy
+ble = true
+ble_stack = "own"              # nothing of JieLi's linked, as GPL-3.0 asks
+usb_host = true                # GLOBAL 2/4: a USB-MIDI controller on the port, with power of its own; every start is a device
+xdata2 = true                  # Dinghy's settings sector, 0xFC000
+ram_layout = "packed"          # one budget for RAM and pool: the wave tables and the delay fill most of it
+licence = "GPL-3.0-only"
+tagline = "Synth2 for the M-VAVE FM-1"
+author = "Kris Bishop"
+description = "Synth2, the open-source recreation of Synth1, on the M-VAVE FM-1."
+tags = ["synth"]
+repo = "https://github.com/bk40-home/M-Vsynth2"
+site = "https://bk40-home.github.io/M-Vsynth2/"
+install = "https://bk40-home.github.io/M-Vsynth2/flash/"
+screenshot = "docs/img/home.png"
+credits = "The engine is Synth2's (Francois Chabloz, MIT), after Synth1 by Daichi Laboratory, on fm1-base and felucca-bsp. The Synth2 Factory bank is his too."

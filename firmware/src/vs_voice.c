@@ -771,7 +771,7 @@ static void note_on(vs_engine_t *e, const blk_t *b, uint32_t note, uint32_t vel,
 
 /* ---- the arp (Synth::ArpNoteOn / ArpNoteOff / ArpNextKey / ArpAdvance): the held keys sorted, a step a note
  * value of the tempo (BEAT), its gate GATE / 127 of the step (0: silent), types 1 up & down, 2 up, 3 down, 4 random,
- * over RANGE + 1 octaves. Not locked to a beat: steps start at the key. Its notes take voices as keys do (no KEY
+ * over RANGE + 1 octaves. Not locked to a beat: steps start at the key, or at a MIDI START (arp_start). Its notes take voices as keys do (no KEY
  * SYNC: the key that starts a phrase restarts the LFOs). Steps land on the 16-frame grid (Synth2: to the frame) */
 static void arp_note_on(vs_engine_t *e, uint32_t note, uint32_t vel)
 {
@@ -843,6 +843,13 @@ static void arp_advance(vs_engine_t *e, const blk_t *b, int32_t elapsed)
         e->arp_count += frames;
         e->arp_gate = frames * gate / 127 < 1 ? 1 : frames * gate / 127;
     }
+}
+/* MIDI START (v1.9): held keys play from the first step at this block, so the arp and the computer's beat 1 agree */
+static void arp_restart(vs_engine_t *e, const blk_t *b)
+{
+    if (!e->ev[VS_P_ARP_ON] || !e->arp_n) return;
+    if (e->arp_play >= 0) { key_release(e, b, (uint32_t)e->arp_play); e->arp_play = -1; }
+    e->arp_step = -1; e->arp_count = 0; e->arp_dir = 1; e->arp_acc = 0;
 }
 /* ARP ON moved with keys down (a program change): on, the held keys become the arp's; off, its keys play voices */
 static void arp_switched(vs_engine_t *e, const blk_t *b)
@@ -1587,6 +1594,7 @@ void vs_engine_render(vs_engine_t *e, int32_t *out, uint32_t n)
         blk_make(e, &b);
         if ((e->ev[VS_P_ARP_ON] != 0) != e->arp_on) { e->arp_on = (uint8_t)(e->ev[VS_P_ARP_ON] != 0); arp_switched(e, &b); }
         events(e, &b);
+        if (e->arp_start) { e->arp_start = 0; arp_restart(e, &b); }
         arp_advance(e, &b, e->arp_due);         /* the frames since its last call */
         e->arp_due = (int32_t)m;
         lfo_block(e, &b, &lm, pan, m);

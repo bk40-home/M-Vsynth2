@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 /* The transfer (firmware/src/vs_xfer.h) and the banks (vs_prog.h) on this computer: a write acknowledged and read
  * back, a bad sum refused, FACTORY refused, a whole bank round trip, the 7-bit packing, an audition, a busy bank, the
- * link (LINK, EDIT reports, no echo of a PLAY, the lapse), HOME's knobs, LFO FADE (the own parameters). */
+ * link (LINK, EDIT reports, no echo of a PLAY, the lapse), v1.9's LINK2 and SET, HOME's knobs, LFO FADE (the own parameters). */
 #include <stdio.h>
 #include <string.h>
 #include "../firmware/src/vs_patch.c"
@@ -260,6 +260,7 @@ int main(void)
             uint32_t ms = 1000;
             vs_xfer_rx(&x, &h, body, msg(body, VS_XF_LINK, d, 0), 1);
             (void)vs_xfer_link(&x, &now, 0, ms, out, sizeof out);
+            EXPECT(vs_xfer_link(&x, &now, 0, ms, out, sizeof out) == 0 && x.link_t, "asked again in the same, even ms: still linked");
             EXPECT(vs_xfer_link(&x, &now, 0, ms += 100, out, sizeof out) == 0, "linked, unchanged: nothing");
             now.v[VS_P_LFO2_FADE] = 99;
             n = vs_xfer_link(&x, &now, 0, ms += 100, out, sizeof out);
@@ -269,6 +270,80 @@ int main(void)
         EXPECT(ow[0] == 90 && ow[1] == 127, "own bytes: value - min");
         vs_prog_clear(&h, 30);
         EXPECT(h.own[30][0] == 0xFFu, "CLEAR: own back to INIT");
+    }
+
+    {   /* v1.9: LINK2 (STATE, VALUE), SET */
+        vs_prog_t h;
+        vs_patch_t now;
+        vs_now_t w = {&now, 3, 17, 5, 130, 0, 1};
+        uint32_t ms = 1000, cnt;
+        vs_prog_load(&h, 0); vs_xfer_init(&x); vs_patch_init(&now); memcpy(now.name, "LINKED          ", 16);
+        #define L2(busy) vs_xfer_link2(&x, &w, (busy), ms, out, sizeof out)
+        #define ACKED(c, b, s, st) (next(&x, &h, out) == 11 && out[4] == VS_XF_ACK && out[5] == (c) && out[6] == (b) && out[7] == (s) && out[8] == (st))
+        EXPECT(L2(0) == 0, "not linked: nothing");
+        d[0] = 1; vs_xfer_rx(&x, &h, body, msg(body, VS_XF_LINK2, d, 1), 1);
+        EXPECT(ACKED(VS_XF_LINK2, 0, 0, VS_XF_OK), "LINK2 acknowledged");
+        EXPECT(L2(1) == 0, "landing: nothing yet");
+        EXPECT(vs_xfer_link(&x, &now, 0, ms, out, sizeof out) == 0, "LINK2 runs: no EDIT");
+        n = L2(0);
+        EXPECT(n == VS_XF_MSG_MAX && out[4] == VS_XF_STATE && out[5] == 3 && out[6] == 17 && out[7] == VS_XL_FL_CLOCK && out[8] == 1 && out[9] == 2 && out[10] == 5, "STATE: place, flags, tempo, channel");
+        vs_xfer_unpack7(out + 11, VS_XF_REC7, back.b); vs_patch_pack(&now, &r);
+        EXPECT(!memcmp(back.b, r.b, VS_REC) && out[11 + VS_XF_REC7] == VS_HOME_DEF, "STATE: the record, HOME's knobs");
+        for (i = 4, k = 0; i < n - 1u; i++) k += out[i];
+        EXPECT((k & 127u) == 0 && out[n - 1u] == 0xF7, "STATE: the sum");
+        for (i = 5; i < n - 2u; i++) EXPECT(out[i] < 128u, "STATE: 7-bit");
+        EXPECT(L2(0) == 0, "unchanged: nothing");
+        now.v[VS_P_FLT_FREQ] = 77; now.v[VS_P_KEY_SHIFT] = -13; w.edited = 1;
+        for (cnt = 0, k = 0; (n = L2(0)) != 0u; cnt++) {
+            EXPECT(n == 11 && out[4] == VS_XF_VALUE, "a VALUE");
+            if (out[5] == VS_P_FLT_FREQ && out[6] == 0 && out[7] == 0 && out[8] == 77) k |= 1u;
+            if (out[5] == VS_P_KEY_SHIFT && out[6] == 3 && out[7] == 127 && out[8] == 115) k |= 2u;   /* -13 */
+            if (out[5] == VS_XL_EDITED && out[8] == 1) k |= 4u;
+        }
+        EXPECT(cnt == 3 && k == 7u, "three changes: three VALUEs, at once");
+        /* SET: every parameter over its whole range, and back as a VALUE would say it */
+        for (i = 0; i < VS_NALL; i++) {
+            const int32_t lo = VS_PARAMS[i].min, hi = VS_PARAMS[i].max, st = hi - lo > 300 ? 257 : 1;
+            int32_t a;
+            for (a = lo; a <= hi; a += st) {
+                d[0] = (uint8_t)i; (void)xl_put(d + 1, xl_word(a));
+                vs_xfer_rx(&x, &h, body, msg(body, VS_XF_SET, d, 4), 0);
+                if (x.set_n != 1 || x.set_id[0] != i || (x.set_v[0] != a && !(a == 65535 && x.set_v[0] == -1)) || !vs_xfer_set(&now, i, x.set_v[0])) { EXPECT(0, "SET: a value over the wire"); break; }
+                vs_xfer_sets_done(&x, 1, -1, 0);
+                if (!ACKED(VS_XF_SET, 1, 0, VS_XF_OK)) { EXPECT(0, "SET acknowledged"); break; }
+                if (L2(0)) { EXPECT(0, "SET: no echo"); break; }
+            }
+            d[0] = (uint8_t)i; (void)xl_put(d + 1, xl_word(hi == 65535 ? hi : hi + 1));
+            if (hi != 65535) { vs_xfer_rx(&x, &h, body, msg(body, VS_XF_SET, d, 4), 0); EXPECT(!vs_xfer_set(&now, i, x.set_v[0]), "past the range: refused");
+                vs_xfer_sets_done(&x, 0, (int32_t)i, 0); EXPECT(ACKED(VS_XF_SET, 0, i, VS_XF_REFUSED), "refused, by its id");
+                n = L2(0); EXPECT(n == 11 && out[5] == i, "refused: said as it is"); }
+        }
+        d[0] = VS_XL_HOME + 1; (void)xl_put(d + 1, VS_P_LFO1_FADE); d[4] = VS_XL_HOME + 2; (void)xl_put(d + 5, VS_HOME_DEF); d[8] = VS_XL_TEMPO; (void)xl_put(d + 9, 200);
+        vs_xfer_rx(&x, &h, body, msg(body, VS_XF_SET, d, 12), 0);
+        EXPECT(x.set_n == 3 && x.set_v[2] == 200 && vs_xfer_set(&now, x.set_id[0], x.set_v[0]) && now.home[1] == VS_P_LFO1_FADE && vs_xfer_set(&now, x.set_id[1], x.set_v[1]) == 1, "HOME's knobs, tempo: three in one");
+        EXPECT(!vs_xfer_set(&now, VS_XL_HOME, VS_P_CTRL_SRC1) && !vs_xfer_set(&now, 0x6F, 0) && !vs_xfer_set(&now, VS_XL_EDITED, 0), "a routing word on HOME, a hole, EDITED: refused");
+        w.tempo = 200; vs_xfer_sets_done(&x, 3, -1, 0); (void)next(&x, &h, out); EXPECT(L2(0) == 0, "HOME, tempo: no echo");
+        vs_xfer_rx(&x, &h, body, msg(body, VS_XF_SET, d, 4), 0); vs_xfer_sets_done(&x, 0, -1, 1);
+        EXPECT(ACKED(VS_XF_SET, 0, 0, VS_XF_BUSY), "landing: BUSY");
+        EXPECT((vs_xfer_rx(&x, &h, body, msg(body, VS_XF_SET, d, 3), 0), ACKED(VS_XF_SET, 0, 0, VS_XF_BADMSG)) && x.set_n == 0, "a short SET");
+        EXPECT((vs_xfer_rx(&x, &h, body, msg(body, VS_XF_SET, d, 0), 0), ACKED(VS_XF_SET, 0, 0, VS_XF_BADMSG)) && x.set_n == 0, "an empty SET");
+        /* another place: a STATE, 50 ms after the last; a PLAY: no echo, the EDITED it causes neither */
+        w.slot = 18; EXPECT(L2(0) == 0, "a STATE waits its 50 ms"); ms += 60; EXPECT(L2(0) == VS_XF_MSG_MAX && out[6] == 18, "another slot: a STATE");
+        vs_patch_init(&p); memcpy(p.name, "FROM THE PLUGIN ", 16); for (i = 20; i < 40; i++) p.v[i] = VS_PARAMS[i].max;
+        vs_patch_pack(&p, &r); vs_xfer_pack7(r.b, VS_REC, d);
+        w.edited = 0; vs_xfer_rx(&x, &h, body, msg(body, VS_XF_PLAY, d, VS_XF_REC7), 0); EXPECT(ACKED(VS_XF_PLAY, 0, 0, VS_XF_OK), "PLAY");
+        EXPECT(L2(1) == 0, "landing"); now = x.play; w.edited = 1; ms += 100; EXPECT(L2(0) == 0, "PLAY: nothing back");
+        for (i = 0; i < 9; i++) now.v[20 + i] = VS_PARAMS[20 + i].min;
+        ms += 100; EXPECT(L2(0) == VS_XF_MSG_MAX, "nine at once: a STATE");
+        now.fav = !now.fav; ms += 100; EXPECT(L2(0) == VS_XF_MSG_MAX && L2(0) == 0, "the star: a STATE");
+        /* the two links: the last asked for; the lapse; off */
+        vs_xfer_rx(&x, &h, body, msg(body, VS_XF_LINK, d, 0), 1);
+        EXPECT(vs_xfer_link(&x, &now, 0, ms, out, sizeof out) && out[4] == VS_XF_EDIT && L2(0) == 0, "LINK after LINK2: EDITs again");
+        d[0] = 1; vs_xfer_rx(&x, &h, body, msg(body, VS_XF_LINK2, d, 1), 1); (void)next(&x, &h, out); EXPECT(L2(0) != 0, "and back");
+        now.v[VS_P_FLT_FREQ] ^= 1; ms += VS_XF_LINK_HOLD + 1u; EXPECT(L2(0) == 0 && x.link_t == 0, "30 s without a LINK2: over");
+        vs_xfer_rx(&x, &h, body, msg(body, VS_XF_LINK2, d, 1), 1); (void)next(&x, &h, out); (void)L2(0);
+        d[0] = 0; vs_xfer_rx(&x, &h, body, msg(body, VS_XF_LINK2, d, 1), 1); EXPECT(ACKED(VS_XF_LINK2, 0, 0, VS_XF_OK), "LINK2 0");
+        now.v[VS_P_FLT_FREQ] ^= 1; EXPECT(L2(0) == 0, "unlinked: nothing");
     }
 
     printf(fails ? "vs_xfer_test: %u FAILED\n" : "vs_xfer_test: ok\n", fails);

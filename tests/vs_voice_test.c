@@ -125,6 +125,22 @@ int main(void)
     EXPECT(active(&e) == 0 && e.patch.v[VS_P_OSC1_SHAPE] == 3 && !memcmp(e.patch.name, "TEST", 4) && e.load_req == 0, "then the new patch is in and no voice sounds");
     EXPECT(vs_engine_load(&e, &p) == 0, "and the next load is taken");
 
+    fresh(&e);                                  /* MIDI START (v1.9): the arp from its first step, in the next block */
+    vs_param_set(&e.patch, VS_P_ARP_ON, 1); vs_param_set(&e.patch, VS_P_ARP_TYPE, 2); vs_param_set(&e.patch, VS_P_ARP_GATE, 127);
+    vs_param_set(&e.patch, VS_P_ARP_BEAT, 6);
+    for (n = 0; n < 3u; n++) vs_engine_note_on(&e, 60 + 4 * n, 100);
+    run(&e, 1); EXPECT(e.arp_play == 60, "the arp starts on the lowest key");
+    for (n = 0; n < 2000u && e.arp_play != 64; n++) run(&e, 1);
+    run(&e, 5);
+    {
+        const int32_t left = e.arp_count;
+        run(&e, 1); EXPECT(e.arp_play == 64 && e.arp_count == left - 256, "no START: the step goes on");
+    }
+    e.arp_start = 1; run(&e, 1);
+    EXPECT(e.arp_play == 60 && e.arp_step == 0 && !e.arp_start, "START: the first step again, at once");
+    vs_param_set(&e.patch, VS_P_ARP_ON, 0); vs_engine_all_off(&e); run(&e, 2); vs_engine_note_on(&e, 50, 100); run(&e, 2);
+    { const uint32_t a0 = active(&e); e.arp_start = 1; run(&e, 2); EXPECT(active(&e) == a0 && gated(&e) == 1 && !e.arp_start, "START with the arp off: a held key plays on"); }
+
     fresh(&e);                                  /* a full chord stays inside full scale; and the same twice */
     fresh(&e2);
     for (n = 0; n < VS_NV; n++) { vs_engine_note_on(&e, 36 + 5 * n, 127); vs_engine_note_on(&e2, 36 + 5 * n, 127); }
