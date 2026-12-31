@@ -2,8 +2,8 @@
 title = "M-Vsynth2"
 name = "MVSYNTH2"
 id_prefix = "FM-1_9681"        # M-Vsynth2's on the hub (968100N on Dinghy): dev FM-1_968100, releases FM-1_9681XXYYZZ
-usb_manufacturer = "bk40-home"
-usb_product = "M-Vsynth2"
+# the USB names stay as on Dinghy ("Felucca"): the web installer, the hub and tools/fm1_install.py find the FM-1 by its
+# port's name (fm1-kit web/fm1ota.js PORT_RE); so no usb_product here
 usb_serial = true
 usb_audio_in = true            # the computer records the FM-1
 usb_audio_out = true           # and plays through it
